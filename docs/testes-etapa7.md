@@ -1,6 +1,6 @@
 # N3 — Validação integrada (etapa 7)
 
-Base: versão da etapa 6, incluindo a correção de importação de `MessageListenerContainer`. O grupo relatou funcionamento das etapas 2, 4, 5 e 6 e informou que os testes funcionais da etapa 3 passaram. Isso não significa que a nova suíte integrada já foi executada. Este documento não atribui nota nem registra resultados não observados.
+Base: versão da etapa 6, incluindo a correção de importação de `MessageListenerContainer`. O grupo relatou funcionamento das etapas 2, 4, 5 e 6 e informou que os testes funcionais da etapa 3 passaram. Em 30/11/2026, o grupo informou que executou o teste da etapa 7 e que tudo passou no ambiente local. Não foram disponibilizados nesta revisão o log integral, a confirmação separada de `--recriar` ou o teste em clone limpo. Este documento registra o relato, não uma nova execução independente nem uma nota.
 
 ## 1. Matriz de verificação
 
@@ -17,7 +17,7 @@ Referência: [enunciado N3, seções 2, 3, 5–8](https://github.com/placidodani
 | Banco real | PostgreSQL, Flyway V1 e V2, volume persistente | Etapa 7 verifica histórico e persistência opcional |
 | Contrato automático | springdoc e Swagger UI | OpenAPI: 26 operações esperadas |
 | Configuração de desenvolvimento versionável | `application.properties`, variáveis no Compose | Conferir `git ls-files` após commit |
-| Instruções de execução e exemplos | README e contrato da API | Revisão final da etapa 8 |
+| Instruções de execução e exemplos | README e contrato da API | README revisado na etapa 8 |
 | Repositório público completo | Não verificado nesta etapa | Conferir visibilidade, branch e clone por outro integrante |
 | Aplicação prática | Projeção de ocupação/receita por sessão e endpoint de consulta | Etapas 5–7 |
 | C5: imagem da API | Dockerfile multi-stage | Build real em ambiente limpo |
@@ -75,15 +75,3 @@ try {
 
 Use `python` no lugar de `py` se necessário. A primeira subida usa `up -d`, equivalente ao `up` exigido quanto à inicialização dos serviços (modo destacado). Os volumes temporários ficam preservados e podem ser inspecionados posteriormente; não são os volumes habituais. Volte à pasta e ao contexto Compose originais e execute `docker compose up -d` para retomar seu ambiente normal. Não execute `down -v` no ambiente habitual.
 
-## 4. Evidências e limitações
-
-Preencha após a execução real, sem marcar itens apenas porque aparecem no código:
-
-- [ ] Build e inicialização sem passos manuais no ambiente limpo.
-- [ ] Migrations V1 e V2 confirmadas, Swagger acessível.
-- [ ] Suíte integrada completa e teste de recriação aprovados.
-- [ ] Capturas/logs da publicação, consumo e recuperação do RabbitMQ.
-- [ ] Repositório público clonado com sucesso e arquivos de configuração rastreados pelo Git.
-- [ ] README completo e apresentação ensaiada (etapas 8–9).
-
-Limitações conhecidas: sem autenticação nem pagamentos reais; fila/broker de nó único; consistência eventual sem prazo fixo; reprocessamento de DLQ manual; histórico técnico sem retenção automática; bloqueio transacional global serializa escritas do domínio. A suíte HTTP não é uma suíte unitária JUnit, não comprova alta disponibilidade ou teste de carga e não valida todos os casos possíveis. A compilação completa e execução real dependem do ambiente do grupo.

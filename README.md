@@ -1,172 +1,261 @@
 # Sistema de Ingressos de Cinema
 
-API REST para gerenciar filmes, salas, sessões e compras de ingressos de cinema. O sistema permite organizar a programação e vender ingressos inteiros ou meia-entrada, aplicando regras de negócio no servidor.
+Projeto Final (N3) da disciplina de Backend — Engenharia de Software, SATC, 2026.2. Professor: Daniel Plácido.
 
-Projeto Final da disciplina de Backend (Engenharia de Software, SATC). **N3 em desenvolvimento: carta C5 — Arca, CRUD, carta secreta e consulta de estatísticas, sobre a base da Etapa 1.**
+## 1. Descrição e integrantes
 
-## Índice
+API REST para cadastrar filmes, salas e sessões de cinema, registrar compras de ingressos e acompanhar a ocupação e a receita das sessões. Evolui o projeto da Etapa 1 (N2), preservando suas regras de negócio e acrescentando CRUD completo, consultas paginadas, containerização e mensageria assíncrona.
 
-- [Integrantes](#integrantes)
-- [O problema](#o-problema)
-- [Tecnologias](#tecnologias)
-- [Arquitetura](#arquitetura)
-- [Entidades](#entidades)
-- [Rotas](#rotas)
-- [Como executar](#como-executar)
-- [Carta C5 — Arca](#carta-c5--arca)
-- [Carta secreta — Mensageiro Interestelar](#carta-secreta--mensageiro-interestelar)
-- [Situação do projeto](#situação-do-projeto)
-- [Documentação](#documentação)
-
-## Integrantes
-
-| Nome | GitHub |
+| Integrante | GitHub |
 |---|---|
 | Lucas Raupp Ferreira | [@Nykona512](https://github.com/Nykona512) |
-| João Victor | [@Santx](https://github.com/santx2767-crypto) |
-| Victor Valentim Brignoli | [@Victor Valentim Brignoli](https://github.com/VictorBrignoli) |
+| João Victor | [@santx2767-crypto](https://github.com/santx2767-crypto) |
+| Victor Valentim Brignoli | [@VictorBrignoli](https://github.com/VictorBrignoli) |
 
-## O problema
+**Índice:** [Problema](#2-problema-e-aplicação-prática) · [Tecnologias](#3-tecnologias) · [Limitações](#4-limitações) · [Entidades](#5-entidades-e-arquitetura) · [Rotas](#6-rotas-da-api) · [Erros](#7-erros-http) · [Execução](#8-como-executar) · [Cartas](#9-cartas-desafio) · [Documentação](#10-documentação-e-validação).
 
-**Tema sorteado:** 7 — Entretenimento e Cultura
+## 2. Problema e aplicação prática
 
-Cinemas precisam organizar seus filmes, salas, horários de exibição e vendas de ingressos. Sem verificações centralizadas, podem ocorrer sessões com horários conflitantes, compras acima do limite definido e vendas de meia-entrada além da cota permitida. A API permite cadastrar a programação e registrar compras, aplicando automaticamente essas regras para manter os dados consistentes.
+**Tema sorteado:** 7 — Entretenimento e Cultura.
 
-**Quem usa o sistema:**
+A programação de um cinema precisa conciliar horários, capacidade das salas e vendas. Sem controles centralizados, podem ocorrer sessões sobrepostas, vendas acima da lotação e cobranças inconsistentes. A API permite ao administrador ou atendente cadastrar a programação e acompanhar as vendas; o cliente pode consultar sessões e solicitar compras. Esses são papéis conceituais, não perfis autenticados.
 
-| Quem | O que faz no sistema |
-|---|---|
-| Administrador ou atendente do cinema | Cadastra filmes, salas e sessões; consulta a programação e acompanha as compras. |
-| Cliente | Consulta filmes e sessões disponíveis e solicita a compra de ingressos. |
-
-**Regras de negócio.** As regras são verificadas na camada Service, e não apenas por validações de formato dos DTOs.
-
-| # | Regra | Onde está no código | Rota que usa |
-|---|---|---|---|
-| R1 | No máximo 40% da capacidade de ingressos de uma sessão podem ser vendidos como meia-entrada. O servidor calcula o valor da meia como 50% do preço da inteira, sem receber o preço do cliente. | `IngressoService.emitir()`, `validarCotaMeia()`, `update()` | `POST/PUT /pedidos`, `POST/PUT /ingressos` (PUT por ID) |
-| R2 | Sessões da mesma sala não podem ter horários sobrepostos; o intervalo ocupado considera o início, a duração do filme e 20 minutos adicionais de limpeza. | `SessaoService.validarHorario()` | `POST /sessoes`, `PUT /sessoes/{id}` |
-| R3 | Cada pedido pode conter no máximo 6 ingressos. | `IngressoService.validarQuantidade()` (usado também por `PedidoService`) | `POST /pedidos`, `PUT /pedidos/{id}`, `POST /ingressos` |
-
-**Fora do escopo:** pagamentos reais, reserva de poltronas numeradas, autenticação de usuários, integração com sistemas externos de bilheteria e emissão de notas fiscais. A comprovação de elegibilidade legal à meia-entrada não é automatizada nesta etapa.
-
-## Tecnologias
-
-| O quê | Qual |
-|---|---|
-| Linguagem | Java 21 |
-| Framework | Spring Boot 3.5.16 (Web, Validation, Data JPA) |
-| Banco de dados | PostgreSQL 16 em Docker |
-| Infraestrutura | Docker multi-stage e Docker Compose |
-| Mensageria | RabbitMQ 4.2 e Spring AMQP (Outbox, producer e consumer) |
-| Migrations | Flyway |
-| Documentação da API | springdoc-openapi (Swagger UI) |
-
-## Arquitetura
-
-A API é organizada em camadas. Uma requisição entra pelo Controller, passa pelo Service, que aplica as regras de negócio, e chega ao banco pelo Repository; a resposta faz o caminho de volta. Nesta implementação, os DTOs de entrada são recebidos nos Controllers; a conversão necessária é feita nos Services e nos próprios DTOs de resposta. Os Mappers convertem entidades em DTOs de resposta.
-
-**Mapa da estrutura.** Situação dos arquivos presentes no código:
-
-| Entidade | Migration | Model | Repository | DTOs | Mapper | Service | Controller |
-|---|---|---|---|---|---|---|---|
-| Filme | `V1__criar_tabelas.sql`, pronta | `Filme`, pronto | `FilmeRepository`, pronto | `FilmeRequest`, `FilmeResponse`, prontos | `FilmeMapper`, implementado | `FilmeService`, implementado | `FilmeController`, implementado |
-| Sala | `V1__criar_tabelas.sql`, pronta | `Sala`, pronta | `SalaRepository`, pronto | `SalaRequest`, `SalaResponse`, prontos | `SalaMapper`, implementado | `SalaService`, implementado | `SalaController`, implementado |
-| Sessao | `V1__criar_tabelas.sql`, pronta | `Sessao`, pronta | `SessaoRepository`, pronto | `SessaoRequest`, `SessaoResponse`, prontos | `SessaoMapper`, implementado | `SessaoService`, implementado | `SessaoController`, implementado |
-| Pedido | `V1__criar_tabelas.sql`, pronta | `Pedido`, pronto | `PedidoRepository`, pronto | `PedidoRequest`, `PedidoResponse`, prontos | `PedidoMapper`, implementado | `PedidoService`, implementado | `PedidoController`, implementado |
-| Ingresso | `V1__criar_tabelas.sql`, pronta | `Ingresso`, pronto | `IngressoRepository`, pronto | `IngressoRequest`, `ItemIngressoRequest`, `IngressoResponse`, prontos | `IngressoMapper`, implementado | `IngressoService`, implementado | `IngressoController`, CRUD implementado |
-
-## Entidades
-
-| Entidade | O que representa | Como se relaciona |
+| Regra | Comportamento | Evidência no código |
 |---|---|---|
-| Filme | Filme exibido no cinema, com título e duração em minutos | Pode aparecer em várias sessões. |
-| Sala | Sala de cinema com nome e capacidade de ingressos | Pode receber várias sessões, desde que não haja conflito de horários. |
-| Sessao | Exibição de um filme em uma sala, com horário de início e preço da inteira | Pertence a um filme e a uma sala; possui ingressos vendidos. |
-| Pedido | Compra que agrupa ingressos e registra o valor total | Contém de 1 a 6 ingressos. |
-| Ingresso | Unidade comprada, inteira ou meia, com preço calculado | Pertence a um pedido e a uma sessão. |
+| R1 — Meia-entrada | No máximo a parte inteira de 40% da capacidade da sessão pode ser vendida como meia-entrada. O servidor calcula 50% do preço da inteira, com duas casas decimais e arredondamento HALF_UP. | `IngressoService` (`validarCotaMeia`, `calcularValor`) |
+| R2 — Horários | Sessões de uma mesma sala não podem ocupar intervalos sobrepostos. O intervalo inclui duração do filme e 20 minutos para limpeza. | `SessaoService.validarHorario` |
+| R3 — Pedido | Uma compra deve conter de 1 a 6 ingressos, todos da mesma sessão. | `IngressoService.validarQuantidade`, `PedidoService` |
 
-Atributos, tipos e o diagrama das tabelas estão em [docs/modelo-de-dominio.md](docs/modelo-de-dominio.md).
+A lotação total também é validada. Compras e alterações de ingressos só são aceitas antes do início da sessão. O preço e o total do pedido são calculados pelo servidor. Operações de escrita e seus eventos são transacionais: uma falha não deixa ingressos ou eventos parciais.
 
-## Rotas
+**Aplicação prática escolhida: Processamento em Tempo Real.** A API registra eventos quando operações alteram as estatísticas de uma sessão. O RabbitMQ entrega esses eventos a um consumidor assíncrono que recalcula ocupação, quantidade por tipo e receita a partir dos ingressos persistidos. `GET /sessoes/{id}/estatisticas` permite acompanhar a projeção resultante, inclusive durante indisponibilidade do broker. Não é tempo real estrito: não existe garantia de latência fixa. As cinco entidades de negócio são as mesmas da Etapa 1.
 
-### CRUD e consultas paginadas
+## 3. Tecnologias
 
-Cada recurso oferece POST (201), GET de coleção (200), GET por ID (200), PUT por ID (200) e DELETE por ID (204).
+| Tecnologia | Finalidade |
+|---|---|
+| Java 21, Maven 3.9.12 | Linguagem e build (Maven Wrapper incluído) |
+| Spring Boot 3.5.16, Spring MVC | API REST e injeção de dependências |
+| Spring Data JPA, Hibernate, Bean Validation | Persistência, relacionamentos, paginação e validação |
+| PostgreSQL 16, Flyway | Banco relacional e migrations versionadas |
+| Docker, Docker Compose | Build multi-stage, rede e serviços locais (C5) |
+| RabbitMQ 4.2, Spring AMQP | Broker, publicação e consumo assíncronos (C★) |
+| JdbcTemplate, Jackson | Tabelas técnicas da mensageria e serialização JSON |
+| springdoc-openapi 2.9.1 | Contrato OpenAPI e Swagger UI |
+| Python 3.10+ (opcional) | Scripts de teste HTTP e integração, sem dependências externas |
 
-| Recurso | POST e PUT | Filtros de listagem |
+## 4. Limitações
+
+- Escopo acadêmico local: sem autenticação/autorização, pagamentos reais, integração fiscal, poltronas numeradas, frontend ou deploy em produção. Não há verificação documental da elegibilidade à meia-entrada; a cota é uma regra do projeto, não uma validação de conformidade jurídica.
+- A API depende do PostgreSQL. A falha do RabbitMQ não impede compras válidas, mas pode atrasar as estatísticas. A projeção não autoriza vendas.
+- Broker de nó único, sem garantia de alta disponibilidade, entrega exatamente uma vez ou latência máxima. Falhas persistentes no consumo podem levar mensagens à DLQ; o reprocessamento é manual. Eventos e recibos não têm política automática de retenção.
+- Um lock transacional compartilhado serializa escritas do domínio e do consumidor para preservar integridade; privilegia consistência em detrimento do paralelismo. Não há teste de carga formal.
+- Credenciais e portas são locais de desenvolvimento. As datas do domínio usam `LocalDateTime`, sem fuso explícito; `atualizadoEm` das estatísticas é um instante UTC.
+- A suíte automatizada é de integração HTTP/Docker, não de testes unitários JUnit; não pretende comprovar a carta C2.
+
+## 5. Entidades e arquitetura
+
+| Entidade JPA | Atributos principais | Relacionamentos |
 |---|---|---|
-| `/filmes` | Cadastrar/editar filme | `titulo`, `duracaoMinutos` |
-| `/salas` | Cadastrar/editar sala | `nome`, `capacidade` |
-| `/sessoes` | Cadastrar/editar sessão, verificando R2 | `filmeId`, `salaId`, `inicioDe`, `inicioAte` |
-| `/pedidos` | Comprar/substituir ingressos de uma sessão, respeitando R1 e R3 | `sessaoId`, `dataDe`, `dataAte` |
-| `/ingressos` | Adicionar ao pedido existente/alterar tipo, respeitando R1 e R3 | `sessaoId`, `pedidoId`, `tipo` |
+| `Filme` | `id`, `titulo`, `duracaoMinutos` | 1:N com Sessao |
+| `Sala` | `id`, `nome`, `capacidade` | 1:N com Sessao |
+| `Sessao` | `id`, `filme`, `sala`, `inicio`, `precoInteira` | N:1 com Filme e Sala; 1:N com Ingresso |
+| `Pedido` | `id`, `dataHora`, `valorTotal` | 1:N com Ingresso (1 a 6 na regra de negócio) |
+| `Ingresso` | `id`, `sessao`, `pedido`, `tipo`, `valor` | N:1 com Sessao e Pedido; tipo `INTEIRA` ou `MEIA` |
 
-Todos os GET de coleção aceitam `page`, `size` e `sort` (ex.: `/filmes?titulo=Interestelar&page=0&size=5&sort=titulo,asc`). O resultado é um objeto paginado com `content`, `number`, `size`, `totalElements`, `totalPages`, `first` e `last`, e não mais um array simples.
-
-As operações de escrita preservam a lotação, a cota de meia-entrada, o intervalo de 20 minutos entre sessões e o limite de seis ingressos. Não é possível excluir um filme/sala que possua sessões, nem alterar/excluir uma sessão com ingressos. O cancelamento de um pedido remove seus ingressos atomicamente; um ingresso individual não pode ser removido se for o último. Consulte o contrato da API para as condições e exemplos completos.
-
-Exemplo de requisição:
-
-```http
-POST /filmes
-Content-Type: application/json
-
-{
-  "titulo": "Interestelar",
-  "duracaoMinutos": 169
-}
+```mermaid
+erDiagram
+    FILME ||--o{ SESSAO : possui
+    SALA ||--o{ SESSAO : recebe
+    SESSAO ||--o{ INGRESSO : emite
+    PEDIDO ||--|{ INGRESSO : contem
 ```
 
-Resposta, `201 Created` (exemplo, considerando o primeiro ID gerado):
+As chaves estrangeiras ficam no lado `@ManyToOne`; as quatro coleções inversas usam `@OneToMany(mappedBy = ...)`. A migration V1 contém as cinco tabelas do domínio. A V2 adiciona `evento_outbox`, `evento_processado` e `sessao_estatisticas`, que são estruturas técnicas acessadas por JdbcTemplate, não novas entidades JPA de negócio. Veja o [modelo completo](docs/modelo-de-dominio.md).
+
+```mermaid
+flowchart LR
+    C["Cliente HTTP"] --> CT["Controller"]
+    CT --> S["Service"]
+    S --> R["Repository"]
+    R --> DB[("PostgreSQL")]
+```
+
+O diagrama representa o caminho principal da requisição HTTP; a resposta retorna pelas mesmas camadas. Os Controllers recebem DTOs e delegam aos Services, que validam e coordenam transações. Repositories acessam o banco; Mappers convertem entidades em DTOs de resposta quando aplicável. Nas escritas que afetam estatísticas, o Service também registra eventos no Outbox dentro da mesma transação, sem depender do RabbitMQ. `ApiExceptionHandler` centraliza os erros tratados. Os pacotes estão em `src/main/java/api/` (`controller`, `service`, `repository`, `model`, `dto`, `mapper`, `config`, `mensageria`). O [diagrama de arquitetura](docs/arquitetura.md) detalha a infraestrutura e o fluxo de eventos.
+
+## 6. Rotas da API
+
+Base: `http://localhost:8080`. Swagger UI: `/swagger-ui.html`; OpenAPI JSON: `/v3/api-docs`. Todas as cinco entidades oferecem CRUD (25 operações), além da consulta de estatísticas (1 operação). Nenhuma resposta expõe diretamente uma entidade JPA.
+
+### Paginação, ordenação e filtros
+
+Listagens aceitam `page` (inicia em 0), `size` (padrão 20, máximo 200) e `sort=campo,asc` ou `sort=campo,desc` (padrão `id,asc`; ID como desempate quando não informado). Filtros são opcionais e combináveis. Os campos de ordenação permitidos estão abaixo; ordenação fora da lista gera 400.
+
+| Recurso | Filtros | Ordenação |
+|---|---|---|
+| `/filmes` | `titulo` (contém, sem distinguir maiúsculas/minúsculas), `duracaoMinutos` | `id`, `titulo`, `duracaoMinutos` |
+| `/salas` | `nome` (contém, sem distinguir maiúsculas/minúsculas), `capacidade` | `id`, `nome`, `capacidade` |
+| `/sessoes` | `filmeId`, `salaId`, `inicioDe`, `inicioAte` | `id`, `inicio`, `precoInteira` |
+| `/pedidos` | `sessaoId`, `dataDe`, `dataAte` | `id`, `dataHora`, `valorTotal` |
+| `/ingressos` | `sessaoId`, `pedidoId`, `tipo` | `id`, `tipo`, `valor` |
+
+Datas de filtro são inclusivas, em ISO 8601 local (`yyyy-MM-ddTHH:mm:ss`). Intervalo invertido retorna 400. Listagens retornam um objeto paginado (use `content`, não um array na raiz); sem resultados, `content` é vazio.
+
+### Exemplos de requisição e resposta das 26 operações
+
+Cada linha é um **exemplo independente**, não um roteiro sequencial. Substitua os IDs pelos gerados na sua base e as datas por horários futuros livres quando necessário. Os exemplos de listagem pressupõem que apenas um registro satisfaz o filtro. Para POST e PUT, envie `Content-Type: application/json`. GET e DELETE não exigem corpo. A data de exemplo da sessão é ilustrativa.
+
+#### Filmes
+
+| Requisição e finalidade | Corpo JSON enviado | Resposta de sucesso (exemplo) |
+|---|---|---|
+| `POST /filmes` — Cadastrar filme | `{"titulo":"Interestelar","duracaoMinutos":169}` | **201** — `{"id":1,"titulo":"Interestelar","duracaoMinutos":169}` |
+| `GET /filmes?titulo=interestelar&page=0&size=5&sort=id,asc` — Listar e filtrar | Sem corpo | **200** — `{"content":[{"id":1,"titulo":"Interestelar","duracaoMinutos":169}],"number":0,"size":5,"totalElements":1,"totalPages":1,"first":true,"last":true}` |
+| `GET /filmes/1` — Consultar por ID | Sem corpo | **200** — `{"id":1,"titulo":"Interestelar","duracaoMinutos":169}` |
+| `PUT /filmes/1` — Editar filme (duração bloqueada se houver sessões) | `{"titulo":"Interestelar (reexibição)","duracaoMinutos":169}` | **200** — `{"id":1,"titulo":"Interestelar (reexibição)","duracaoMinutos":169}` |
+| `DELETE /filmes/1` — Excluir filme sem sessões | Sem corpo | **204** — Sem corpo |
+
+#### Salas
+
+| Requisição e finalidade | Corpo JSON enviado | Resposta de sucesso (exemplo) |
+|---|---|---|
+| `POST /salas` — Cadastrar sala | `{"nome":"Sala 1","capacidade":10}` | **201** — `{"id":1,"nome":"Sala 1","capacidade":10}` |
+| `GET /salas?capacidade=10&page=0&size=5&sort=id,asc` — Listar e filtrar | Sem corpo | **200** — `{"content":[{"id":1,"nome":"Sala 1","capacidade":10}],"number":0,"size":5,"totalElements":1,"totalPages":1,"first":true,"last":true}` |
+| `GET /salas/1` — Consultar por ID | Sem corpo | **200** — `{"id":1,"nome":"Sala 1","capacidade":10}` |
+| `PUT /salas/1` — Editar sala (capacidade bloqueada se houver sessões) | `{"nome":"Sala Premium","capacidade":10}` | **200** — `{"id":1,"nome":"Sala Premium","capacidade":10}` |
+| `DELETE /salas/1` — Excluir sala sem sessões | Sem corpo | **204** — Sem corpo |
+
+#### Sessões
+
+| Requisição e finalidade | Corpo JSON enviado | Resposta de sucesso (exemplo) |
+|---|---|---|
+| `POST /sessoes` — Cadastrar sessão, validando horários | `{"filmeId":1,"salaId":1,"inicio":"2027-12-10T14:00:00","precoInteira":30.0}` | **201** — `{"id":1,"filmeId":1,"salaId":1,"inicio":"2027-12-10T14:00:00","precoInteira":30.0}` |
+| `GET /sessoes?salaId=1&page=0&size=5&sort=id,asc` — Listar e filtrar | Sem corpo | **200** — `{"content":[{"id":1,"filmeId":1,"salaId":1,"inicio":"2027-12-10T14:00:00","precoInteira":30.0}],"number":0,"size":5,"totalElements":1,"totalPages":1,"first":true,"last":true}` |
+| `GET /sessoes/1` — Consultar por ID | Sem corpo | **200** — `{"id":1,"filmeId":1,"salaId":1,"inicio":"2027-12-10T14:00:00","precoInteira":30.0}` |
+| `PUT /sessoes/1` — Editar sessão sem ingressos, validando horários | `{"filmeId":1,"salaId":1,"inicio":"2027-12-10T15:00:00","precoInteira":30.0}` | **200** — `{"id":1,"filmeId":1,"salaId":1,"inicio":"2027-12-10T15:00:00","precoInteira":30.0}` |
+| `DELETE /sessoes/1` — Excluir sessão sem ingressos | Sem corpo | **204** — Sem corpo |
+
+#### Pedidos
+
+| Requisição e finalidade | Corpo JSON enviado | Resposta de sucesso (exemplo) |
+|---|---|---|
+| `POST /pedidos` — Registrar compra | `{"sessaoId":1,"ingressos":[{"tipo":"INTEIRA"},{"tipo":"MEIA"}]}` | **201** — `{"id":1,"valorTotal":45.0,"ingressos":[{"id":1,"sessaoId":1,"pedidoId":1,"tipo":"INTEIRA","valor":30.0},{"id":2,"sessaoId":1,"pedidoId":1,"tipo":"MEIA","valor":15.0}]}` |
+| `GET /pedidos?sessaoId=1&page=0&size=5&sort=id,asc` — Listar e filtrar | Sem corpo | **200** — `{"content":[{"id":1,"valorTotal":45.0,"ingressos":[{"id":1,"sessaoId":1,"pedidoId":1,"tipo":"INTEIRA","valor":30.0},{"id":2,"sessaoId":1,"pedidoId":1,"tipo":"MEIA","valor":15.0}]}],"number":0,"size":5,"totalElements":1,"totalPages":1,"first":true,"last":true}` |
+| `GET /pedidos/1` — Consultar por ID | Sem corpo | **200** — `{"id":1,"valorTotal":45.0,"ingressos":[{"id":1,"sessaoId":1,"pedidoId":1,"tipo":"INTEIRA","valor":30.0},{"id":2,"sessaoId":1,"pedidoId":1,"tipo":"MEIA","valor":15.0}]}` |
+| `PUT /pedidos/1` — Substituir os ingressos do pedido atomicamente | `{"sessaoId":1,"ingressos":[{"tipo":"INTEIRA"}]}` | **200** — `{"id":1,"valorTotal":30.0,"ingressos":[{"id":3,"sessaoId":1,"pedidoId":1,"tipo":"INTEIRA","valor":30.0}]}` |
+| `DELETE /pedidos/1` — Cancelar pedido e seus ingressos antes do início da sessão | Sem corpo | **204** — Sem corpo |
+
+#### Ingressos
+
+| Requisição e finalidade | Corpo JSON enviado | Resposta de sucesso (exemplo) |
+|---|---|---|
+| `POST /ingressos` — Adicionar ingresso a pedido existente | `{"pedidoId":1,"tipo":"INTEIRA"}` | **201** — `{"id":1,"sessaoId":1,"pedidoId":1,"tipo":"INTEIRA","valor":30.0}` |
+| `GET /ingressos?pedidoId=1&tipo=INTEIRA&page=0&size=5&sort=id,asc` — Listar e filtrar | Sem corpo | **200** — `{"content":[{"id":1,"sessaoId":1,"pedidoId":1,"tipo":"INTEIRA","valor":30.0}],"number":0,"size":5,"totalElements":1,"totalPages":1,"first":true,"last":true}` |
+| `GET /ingressos/1` — Consultar por ID | Sem corpo | **200** — `{"id":1,"sessaoId":1,"pedidoId":1,"tipo":"INTEIRA","valor":30.0}` |
+| `PUT /ingressos/1` — Alterar tipo e recalcular o total | `{"tipo":"MEIA"}` | **200** — `{"id":1,"sessaoId":1,"pedidoId":1,"tipo":"MEIA","valor":15.0}` |
+| `DELETE /ingressos/1` — Excluir ingresso antes da sessão, mantendo ao menos um no pedido | Sem corpo | **204** — Sem corpo |
+
+#### Estatísticas da sessão
+
+`GET /sessoes/1/estatisticas` — sem corpo. **200 OK** (exemplo: sessão de 10 lugares, uma inteira de R$ 30,00 e uma meia de R$ 15,00):
 
 ```json
 {
-  "id": 1,
-  "titulo": "Interestelar",
-  "duracaoMinutos": 169
+  "sessaoId": 1,
+  "status": "ATUALIZADA",
+  "capacidade": 10,
+  "ingressosVendidos": 2,
+  "ingressosInteira": 1,
+  "ingressosMeia": 1,
+  "ingressosDisponiveis": 8,
+  "percentualOcupacao": 20.0,
+  "receitaTotal": 45.0,
+  "atualizadoEm": "2026-11-30T18:00:00Z"
 }
 ```
 
-### Estatísticas de sessão
-
-`GET /sessoes/{id}/estatisticas` retorna a última projeção gravada pelo consumer, com quantidades, receita, ocupação e instante da atualização. HTTP 200 para sessão existente; 404 para inexistente.
-
-| Status da projeção | Significado |
+| Estado | Significado |
 |---|---|
-| `PENDENTE` | Ainda não existe projeção; valores numéricos e `atualizadoEm` são nulos. |
-| `DESATUALIZADA` | Existe projeção, mas ao menos um evento da sessão ainda não tem recibo de processamento. |
-| `ATUALIZADA` | Existe projeção e todos os eventos registrados para a sessão têm recibo. |
+| `PENDENTE` | Ainda não existe projeção; todos os campos de métricas e `atualizadoEm` são nulos. |
+| `DESATUALIZADA` | Existe projeção, mas há evento sem recibo de processamento; valores são os do último cálculo. |
+| `ATUALIZADA` | Existe projeção e não há evento sem recibo para a sessão no snapshot consultado. |
 
-O status é avaliado no snapshot da consulta ao PostgreSQL. Não é um indicador de saúde do RabbitMQ; uma projeção pode estar atualizada mesmo com o broker desligado, desde que não haja novos eventos. A consulta não recalcula as vendas nem autoriza compras. Veja o [contrato da API](docs/contrato-da-api.md#estatísticas-assíncronas-da-sessão) para um exemplo JSON.
+A ocupação é `ingressosVendidos × 100 / capacidade` (duas casas decimais, HALF_UP); a disponibilidade é capacidade menos vendidos. A receita soma os valores dos ingressos atuais. O estado não indica saúde do broker. A consulta lê somente o PostgreSQL e responde 200 para os três estados, ou 404 se a sessão não existir.
 
-### Erros
+**Restrições das escritas:** duração de filme e capacidade de sala não podem mudar se existirem sessões vinculadas; filme/sala vinculados não podem ser excluídos. Sessões com ingressos não podem sofrer alterações efetivas ou exclusão. PUT de pedido substitui os ingressos, gerando novos IDs e preservando ID e data do pedido. Ingresso individual pertence ao pedido/sessão existentes e só pode ter seu tipo alterado. Para remover o último ingresso, cancele o pedido. Todas as alterações de compras dependem de sessão ainda não iniciada. Veja o [contrato detalhado](docs/contrato-da-api.md) para as restrições dos DTOs e detalhes de integridade.
 
-Todo erro tratado pela API segue o mesmo formato. Este é o `400` devolvido quando a regra R3 é violada (exemplo ilustrativo):
+## 7. Erros HTTP
+
+O `ApiExceptionHandler` usa `ErroDTO` para as exceções que trata. `campos` contém objetos com `campo` e `mensagem` quando há erro de validação. Para outras falhas tratadas, a lista é vazia. Erros do framework fora desse tratador podem ter outro formato.
+
+| HTTP | Motivo |
+|---|---|
+| 400 Bad Request | JSON/parâmetro inválido, Bean Validation, R1/R2/R3, lotação, sessão iniciada, intervalo ou ordenação inválida |
+| 404 Not Found | Recurso ou referência inexistente |
+| 409 Conflict | Vínculo impeditivo, remoção do último ingresso individual ou restrição de integridade |
+
+**400 — regra R2 (POST /sessoes em horário conflitante).** Exemplo ilustrativo (timestamp e idioma das mensagens automáticas podem variar):
 
 ```json
 {
   "status": 400,
   "erro": "Bad Request",
-  "mensagem": "R3: O limite máximo permitido é de 6 ingressos por pedido.",
-  "caminho": "/pedidos",
-  "timestamp": "2026-10-14T15:30:00",
+  "mensagem": "R2: O horário informado apresenta conflito com outra sessão nesta sala.",
+  "caminho": "/sessoes",
+  "timestamp": "2026-11-30T18:00:00",
   "campos": []
 }
 ```
 
-Um campo inválido também devolve `400`, com a lista `campos` identificando o problema. Um ID inexistente devolve `404`. Um conflito com vínculos ou estado do recurso devolve `409`.
+**400 — validação (POST /filmes com duração 0 e título válido).** Exemplo ilustrativo (timestamp e idioma das mensagens automáticas podem variar):
 
-### Limitações e próximos passos
+```json
+{
+  "status": 400,
+  "erro": "Bad Request",
+  "mensagem": "Dados inválidos: confira a lista de campos",
+  "caminho": "/filmes",
+  "timestamp": "2026-11-30T18:00:00",
+  "campos": [
+    {
+      "campo": "duracaoMinutos",
+      "mensagem": "must be greater than or equal to 1"
+    }
+  ]
+}
+```
 
-A mensageria da carta secreta já registra eventos em Outbox, publica no RabbitMQ e recalcula uma projeção persistida de estatísticas. A rota pública `GET /sessoes/{id}/estatisticas` disponibiliza a projeção persistida com indicação explícita de seu estado. Pagamentos reais, escolha de poltronas e autenticação estão fora do escopo. A escrita é serializada por um lock transacional do PostgreSQL para simplificar a garantia das regras de negócio; isso limita o paralelismo de escrita, mas não bloqueia as consultas comuns.
+**404 — filme inexistente (GET /filmes/999999).** Exemplo ilustrativo (timestamp e idioma das mensagens automáticas podem variar):
 
-O contrato completo, com todas as rotas, os DTOs e exemplos, está em [docs/contrato-da-api.md](docs/contrato-da-api.md).
+```json
+{
+  "status": 404,
+  "erro": "Not Found",
+  "mensagem": "Filme não encontrado: 999999",
+  "caminho": "/filmes/999999",
+  "timestamp": "2026-11-30T18:00:00",
+  "campos": []
+}
+```
 
-## Como executar
+**409 — filme com sessões (DELETE /filmes/1).** Exemplo ilustrativo (timestamp e idioma das mensagens automáticas podem variar):
 
-### Execução completa com Docker (recomendada)
+```json
+{
+  "status": 409,
+  "erro": "Conflict",
+  "mensagem": "Existem sessões vinculadas a este recurso.",
+  "caminho": "/filmes/1",
+  "timestamp": "2026-11-30T18:00:00",
+  "campos": []
+}
+```
 
-Pré-requisitos: Docker com Compose v2 (por exemplo, Docker Desktop aberto), acesso à internet para a primeira build e Git para clonar o repositório. Não é necessário instalar Java ou Maven no computador para este modo.
+## 8. Como executar
+
+### Execução completa — C5
+
+Pré-requisitos: Git para clonar, Docker Desktop/Engine em execução com Compose v2, acesso à internet para baixar imagens e dependências na primeira build. Java, Maven e PostgreSQL locais não são necessários para executar a API em Docker.
 
 ```bash
 git clone https://github.com/Nykona512/projeto-entretenimento-cultura.git
@@ -174,90 +263,96 @@ cd projeto-entretenimento-cultura
 docker compose up
 ```
 
-O Compose constrói a imagem da API quando necessário, inicia PostgreSQL e RabbitMQ, e aguarda apenas o healthcheck do PostgreSQL antes de iniciar a API. A API se conecta a `postgres:5432` na rede interna, e o Flyway aplica as migrations automaticamente. Aguarde o log `Started Application` antes de acessar as rotas. Após alterações no código ou Dockerfile, execute `docker compose up --build` para reconstruir a imagem.
+Se já tiver o repositório local, execute apenas `docker compose up` na raiz. A API é construída automaticamente quando necessário; PostgreSQL inicia com healthcheck, RabbitMQ inicializa em paralelo e o Flyway aplica V1 e V2 no startup da API. Aguarde a mensagem de inicialização do Spring Boot e confira o Swagger. O RabbitMQ pode levar mais algum tempo para ficar pronto, sem bloquear a API.
 
-| Endereço | O que é |
-|---|---|
-| <http://localhost:8080/swagger-ui.html> | Swagger UI: rotas com **Try it out** para enviar requisições |
-| <http://localhost:8080/v3/api-docs> | Contrato OpenAPI em JSON |
-| <http://localhost:15672> | Painel do RabbitMQ (usuário `cinema`, senha `cinema-local`) |
+| Serviço | Acesso no computador | Credenciais locais |
+|---|---|---|
+| Swagger UI | <http://localhost:8080/swagger-ui.html> | Sem autenticação |
+| OpenAPI JSON | <http://localhost:8080/v3/api-docs> | Sem autenticação |
+| PostgreSQL | `localhost:5437`, banco `projeto` | `projeto` / `projeto` |
+| RabbitMQ AMQP | `localhost:5672`, vhost `/` | `cinema` / `cinema-local` |
+| Painel RabbitMQ | <http://localhost:15672> | `cinema` / `cinema-local` |
 
-Para testar as rotas, use o Swagger UI ou o **Postman**. No Postman: **Import** → **Link** → `http://localhost:8080/v3/api-docs`.
+O arquivo versionável `src/main/resources/application.properties` contém valores locais; o Compose injeta `SPRING_DATASOURCE_*` e `SPRING_RABBITMQ_*` para usar `postgres:5432` e `rabbitmq:5672` na rede interna. Não é necessário criar um `.env`. As portas publicadas são restritas à interface local (`127.0.0.1`). Não reutilize essas credenciais em produção.
 
-Comandos úteis (em outro terminal na raiz do projeto):
-
-```bash
-docker compose config       # valida a configuração do Compose
-docker compose ps           # verifica o estado dos containers
-docker compose logs -f api  # acompanha os logs da API
-docker compose down         # para e remove containers; preserva o volume do banco
-```
-
-**Atenção:** `docker compose down -v` apaga os dados armazenados nos volumes do PostgreSQL e do RabbitMQ. Não use esse comando apenas para reiniciar o sistema.
-
-### Execução da API pelo Maven (alternativa para desenvolvimento)
-
-Requer JDK 21 no computador. Se a API em Docker estiver em execução, pare-a primeiro para liberar a porta 8080.
+Comandos úteis na raiz (em outro terminal se estiver usando `up` em primeiro plano):
 
 ```bash
-docker compose stop api
-docker compose up -d postgres rabbitmq
-./mvnw spring-boot:run
+docker compose config
+docker compose ps
+docker compose logs -f api
+docker compose up --build -d
+docker compose down
 ```
 
-No Windows, use `.\mvnw.cmd spring-boot:run` no lugar do último comando. O `application.properties` mantém a conexão padrão `localhost:5437`, publicada pelo Compose. Os dois modos usam o mesmo banco e volume. Para voltar ao modo Docker, encerre a execução pelo Maven antes de iniciar os containers.
+`down` preserva os volumes `postgres_data` e `rabbitmq_data`. **Não use `down -v` para reiniciar: ele remove os dados persistidos.** Encerre outra API local se a porta 8080 estiver ocupada. As portas 5437, 5672 e 15672 também precisam estar livres. Para rodar a API pelo Maven (opcional, requer JDK 21): pare o serviço `api`, inicie `postgres rabbitmq` com `docker compose up -d postgres rabbitmq` e execute `./mvnw spring-boot:run` (Windows: `.\mvnw.cmd spring-boot:run`).
 
-## Carta C5 — Arca
+### Testes automatizados
 
-O `Dockerfile` utiliza duas etapas: Maven 3.9.12 com JDK 21 gera o JAR executável, e Eclipse Temurin JRE 21 executa o JAR sem ferramentas de compilação e sem privilégios de root. O Compose reúne os serviços `api`, `postgres` e `rabbitmq`, com healthchecks, rede interna e volumes persistentes separados. As variáveis `SPRING_DATASOURCE_*` sobrescrevem as propriedades locais do Spring Boot quando a API roda no container.
+Com a stack ativa, execute:
 
-As portas 8080 (API), 5437 (PostgreSQL), 5672 (AMQP) e 15672 (painel RabbitMQ) são publicadas apenas na interface local. As credenciais são locais, não de produção.
+```bash
+python scripts/testar_etapa7.py --recriar
+```
 
-A configuração da C5 está implementada e o grupo confirmou o funcionamento da versão anterior e dos testes de CRUD da etapa 3. Reconstrua a imagem e valide novamente após as mudanças desta etapa.
+No Windows, `py` pode substituir `python`. Requer Python 3.10+ e não usa bibliotecas externas. A suíte chama as etapas 3–6, confere as 26 operações, Flyway e casos de limite. `--recriar` acrescenta o teste de persistência após `down/up` sem remover volumes. Os testes desligam temporariamente serviços e criam registros de teste; execute somente em desenvolvimento, sem outros usuários/testes concorrentes. Não utilize `python -O`. Consulte o [roteiro de validação](docs/testes-etapa7.md), inclusive para ambiente limpo.
 
-## Carta secreta — Mensageiro Interestelar
+## 9. Cartas-desafio
 
-**Aplicação prática:** processamento assíncrono de eventos de compra, alteração e cancelamento para manter estatísticas de venda e ocupação de sessões. A etapa 5 implementa a publicação e o consumo reais; a etapa 6 disponibiliza a consulta REST da projeção, sem depender da disponibilidade do RabbitMQ.
+### C5 — 📦 Arca (sorteada)
 
-A configuração `RabbitMqConfig` declara a exchange direta `cinema.eventos`, a fila durável `cinema.sessoes.estatisticas` e seu binding com a chave `sessao.estatisticas.atualizar`. Há também um destino durável de mensagens rejeitadas (`cinema.eventos.erros` → `cinema.sessoes.estatisticas.erros`). O `InicializadorRabbitMq` declara a topologia em segundo plano, verifica as filas periodicamente e tenta restabelecer a conexão em caso de falha. A API depende apenas do PostgreSQL para iniciar, não do RabbitMQ. O inicializador também inicia o listener em segundo plano. O producer usa publisher confirms e returns para marcar a publicação somente após ACK sem retorno.
+O `Dockerfile` usa Maven/JDK 21 para compilar `projeto-final-1.0-SNAPSHOT.jar` e JRE 21 para executar apenas o artefato final como usuário não root. O Compose inicia `api`, `postgres` e `rabbitmq`, com rede interna, volumes e healthchecks para os dois serviços de infraestrutura. O banco é a única dependência obrigatória de startup da API.
 
-### Fluxo da etapa 5
-
-1. A transação de escrita da API registra a operação de negócio e um evento por sessão afetada em `evento_outbox` (migration V2). Rollback cancela ambos.
-2. `EventoProducer` busca eventos confirmados pelo banco (já commitados), publica JSON persistente via AMQP e aguarda a confirmação do broker fora da requisição HTTP. Em caso de falha, agenda nova tentativa.
-3. `EventoConsumer` recebe a mensagem em thread própria. `ProcessamentoEvento` recalcula a projeção `sessao_estatisticas` e grava o recibo `evento_processado` na mesma transação. ACK é automático após o retorno bem-sucedido do método. Duplicatas são ignoradas pelo ID do evento.
-4. Mensagens com falhas persistentes vão para a DLQ depois das tentativas configuradas. O reenvio da DLQ exige intervenção manual; não há garantia de entrega exatamente uma vez. Os registros do Outbox e os recibos são mantidos para auditoria, sem política automática de retenção nesta versão acadêmica.
-
-O banco continua sendo a fonte de verdade das regras de negócio. A projeção pode ficar desatualizada durante falhas do broker; ela nunca autoriza compras. Não há dependência obrigatória do RabbitMQ para receber requisições. A migration V2 inicializa eventos para sessões existentes e não altera a V1.
-
-Para validar, siga [docs/testes-etapa5.md](docs/testes-etapa5.md) e [docs/testes-etapa6.md](docs/testes-etapa6.md).
-
-## Situação do projeto
-
-| Parte | Situação |
+| Critério de aceite | Implementação / evidência |
 |---|---|
-| Desenho | Definido: problema e três regras neste README, modelo de domínio e contrato da API na pasta `docs/`. |
-| Estrutura | Cinco entidades persistidas por `V1__criar_tabelas.sql`, com relacionamentos `@OneToMany` e `@ManyToOne`, Services, DTOs, Mappers e Controllers. |
-| API e regras | 26 operações REST implementadas (25 de CRUD e uma consulta de estatísticas), com CRUD, paginação, ordenação, filtros e validações de integridade. Os testes funcionais da etapa 3 passaram no ambiente do grupo; o grupo confirmou o funcionamento da etapa 4 em seus testes. O grupo confirmou o funcionamento da etapa 5 após corrigir a importação do listener. O grupo relatou funcionamento da etapa 6 nos testes realizados; a validação integrada final permanece pendente. |
+| Imagem compila e executa a API Spring Boot | `Dockerfile` multi-stage, `docker compose up --build` |
+| API e banco na mesma stack | `docker-compose.yml`, serviços `api` e `postgres` |
+| Inicialização sem configuração manual adicional | `docker compose up` na raiz; Flyway e variáveis já configurados |
 
-**Pendências da N3:** executar a validação integrada da etapa 7, conferir o repositório público em ambiente limpo e concluir documentação e apresentação.
+A containerização beneficia o sistema de cinema completo, incluindo suas regras de venda, persistência e mensageria, e não um serviço demonstrativo separado.
 
-## Testes de regressão
+### C★ — 🚀 Mensageiro Interestelar (carta secreta)
 
-Para a validação integrada da N3, com os três containers ativos, execute `python scripts/testar_etapa7.py --recriar`. O script verifica o contrato OpenAPI, migrations, executa as etapas 3–6 em sequência e testa casos de limite e persistência após recriar os containers. Ele interrompe os serviços durante alguns testes; use somente em desenvolvimento. Não remove volumes. Veja [docs/testes-etapa7.md](docs/testes-etapa7.md) para a execução em ambiente limpo e a matriz de requisitos.
+RabbitMQ real executado no Compose e integração por Spring AMQP. A topologia é declarada por `RabbitMqConfig`: exchange direta `cinema.eventos`, routing key `sessao.estatisticas.atualizar`, fila durável `cinema.sessoes.estatisticas`. Mensagens rejeitadas sem requeue podem chegar à exchange `cinema.eventos.erros`, com chave `sessao.estatisticas.erro` e fila `cinema.sessoes.estatisticas.erros` (DLQ).
 
-Com a API em execução (`docker compose up --build`), execute `python scripts/testar_etapa3.py` (Python 3.10+; no Windows também pode usar `py scripts/testar_etapa3.py`). O script usa apenas a biblioteca padrão, cria registros de teste com nomes únicos, verifica CRUD, filtros, regras, rollback e concorrência, e tenta limpar seus próprios registros no final. Use preferencialmente um banco de desenvolvimento, não dados reais. Consulte [docs/testes-etapa3.md](docs/testes-etapa3.md) para o roteiro e as limitações.
+```mermaid
+flowchart TD
+    S["Service — escrita válida"] -->|Mesma transação| DB[("PostgreSQL — domínio e Outbox")]
+    DB -->|Eventos pendentes| P["Producer agendado"]
+    P --> MQ["RabbitMQ"]
+    MQ --> CO["Consumer assíncrono"]
+    CO --> E["Recibo e projeção no PostgreSQL"]
+```
 
-## Documentação
+O diagrama resume o caminho lógico do evento. Os dois blocos que mencionam PostgreSQL correspondem ao mesmo banco. O commit da compra permite a resposta HTTP sem aguardar a publicação nem o consumo. A marcação da publicação e o processamento do consumer são concorrentes. Consulte o [fluxo detalhado de mensageria](docs/arquitetura.md#21-fluxo-assíncrono-e-fronteiras-da-compra) para ver as confirmações e as fronteiras transacionais.
 
-| Documento | O que tem |
+| Critério de aceite | Implementação / evidência |
 |---|---|
-| [Modelo de domínio](docs/modelo-de-dominio.md) | Entidades, relacionamentos, diagrama das tabelas, migrations |
-| [Contrato da API](docs/contrato-da-api.md) | Todas as rotas, os DTOs, exemplos de JSON e erros |
-| [Autoavaliação](docs/autoavaliacao.md) | Critérios de revisão do código para o grupo preencher e conferir |
-| [Plano da Carta](docs/plano-da-carta.md) | Planejamento da C5 e da carta secreta |
-| [Testes da etapa 3](docs/testes-etapa3.md) | Roteiro de validação do CRUD e das regras |
-| [Testes da etapa 4](docs/testes-etapa4.md) | Topologia RabbitMQ, disponibilidade da API e recuperação do broker |
-| [Testes da etapa 5](docs/testes-etapa5.md) | Outbox, producer, consumer, indisponibilidade, reentrega e projeção |
-| [Testes da etapa 6](docs/testes-etapa6.md) | Consulta pública, estados da projeção e recuperação do broker |
-| [Validação final da etapa 7](docs/testes-etapa7.md) | Matriz de requisitos N3, testes integrados e procedimento de ambiente limpo |
+| Producer em broker real | `EventoProducer` publica via `RabbitTemplate`, confirma ACK e verifica retorno por ausência de rota |
+| Consumer assíncrono separado | `EventoConsumer` (`@RabbitListener`) em thread própria; `ProcessamentoEvento` recalcula e grava as estatísticas |
+| API responde quando o broker falha | `Outbox` registra evento na transação da compra; publicação agendada e novas tentativas sem bloquear a requisição |
+
+A mensagem carrega `eventoId` e `sessaoId`. O producer agendado consulta o Outbox em lotes de até 20 eventos, com intervalo de 2 segundos após a execução anterior; em caso de falha de publicação, adia o evento por 10 segundos e encerra o lote atual. A espera pela confirmação após o envio é limitada a 5 segundos. O consumidor valida a referência ao Outbox, ignora duplicatas via recibo e recalcula a projeção a partir do estado real do banco. A gravação da projeção e do recibo é atômica. O `InicializadorRabbitMq` tenta declarar a topologia e iniciar o listener em segundo plano. Falhas de consumo têm tentativas limitadas e rejeição final para a DLQ, quando aplicável.
+
+Eventos são registrados na criação e alterações efetivas de sessões, compras, substituição e cancelamento de pedidos, emissão, mudança de tipo e exclusão de ingressos. Se um pedido mudar de sessão, ambas são afetadas. A exclusão de sessão sem ingressos remove a projeção via FK em cascata; eventos antigos não recriam sessões apagadas. A migration V2 também cria eventos para as sessões já cadastradas.
+
+**Demonstração de falha:** em uma sessão futura com projeção atualizada, execute `docker compose stop rabbitmq`, registre uma compra válida (HTTP 201), consulte `GET /sessoes/{id}/estatisticas` (projeção anterior, `DESATUALIZADA`), execute `docker compose start rabbitmq` e consulte novamente até obter `ATUALIZADA` com a nova receita e ocupação. Não é necessário reiniciar a API. Use dados de teste. Ver [roteiros da carta secreta](docs/testes-etapa5.md) e [estatísticas](docs/testes-etapa6.md).
+
+## 10. Documentação e validação
+
+O grupo relatou aprovação dos testes executados da suíte integrada da Etapa 7 em seu ambiente local. O log completo, a opção `--recriar` e o teste em clone limpo não foram confirmados separadamente neste registro; a publicação da versão final no GitHub e a apresentação ainda devem ser conferidas pela equipe.
+
+| Documento | Conteúdo |
+|---|---|
+| [Modelo de domínio](docs/modelo-de-dominio.md) | Entidades, cardinalidades, tabelas técnicas e migrations |
+| [Arquitetura](docs/arquitetura.md) | Camadas, containers, topologia, transações e fluxo de falhas |
+| [Contrato da API](docs/contrato-da-api.md) | DTOs, parâmetros, exemplos, restrições e estados |
+| [Plano da Carta](docs/plano-da-carta.md) | Planejamento original da N3 |
+| [Autoavaliação da N3](docs/autoavaliacao-n3.md) | Rubrica e evidências, sem atribuição de nota oficial |
+| [Autoavaliação da Etapa 1](docs/autoavaliacao.md) | Registro histórico da N2 |
+| [Testes da etapa 3](docs/testes-etapa3.md) | CRUD, filtros e regras |
+| [Testes da etapa 4](docs/testes-etapa4.md) | Infraestrutura RabbitMQ |
+| [Testes da etapa 5](docs/testes-etapa5.md) | Outbox, producer e consumer |
+| [Testes da etapa 6](docs/testes-etapa6.md) | Estatísticas e consistência eventual |
+| [Testes da etapa 7](docs/testes-etapa7.md) | Validação integrada e ambiente limpo |
+

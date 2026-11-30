@@ -1,8 +1,10 @@
 # Contrato da API — N3
 
-Base: `http://localhost:8080`. Requisições/respostas JSON. Datas em ISO 8601 local (`yyyy-MM-ddTHH:mm:ss`). Swagger: `/swagger-ui.html`.
+Base: `http://localhost:8080`. Requisições/respostas JSON (DELETE bem-sucedido: sem corpo). Datas do domínio em ISO 8601 local (`yyyy-MM-ddTHH:mm:ss`); `atualizadoEm` da projeção é UTC. Swagger: `/swagger-ui.html`. OpenAPI: `/v3/api-docs`. Os exemplos concretos de requisição e resposta das 26 operações estão no [README](../README.md#6-rotas-da-api).
 
 ## Rotas
+
+São 26 operações REST: 25 CRUD e a consulta `GET /sessoes/{id}/estatisticas` (descrita adiante).
 
 Todas as cinco entidades têm CRUD. Cada linha abaixo representa cinco rotas REST; `/{id}` é anexado ao caminho indicado.
 
@@ -57,7 +59,7 @@ Todos os GET de coleção aceitam `page` (começa em 0), `size` (padrão 20, má
 | `/pedidos` | `sessaoId`, `dataDe`, `dataAte` (data da compra) | `id`, `dataHora`, `valorTotal` |
 | `/ingressos` | `sessaoId`, `pedidoId`, `tipo` | `id`, `tipo`, `valor` |
 
-Os limites de data são inclusivos; o inicial não pode ser posterior ao final. Filtros sem correspondência retornam página vazia (200). O Spring ajusta a paginação conforme seus limites configurados.
+Os limites de data são inclusivos; os filtros textuais são combinados com os demais por AND; o inicial não pode ser posterior ao final. Filtros sem correspondência retornam página vazia (200). O Spring ajusta a paginação conforme seus limites configurados.
 
 Exemplo: `GET /filmes?titulo=interestelar&page=0&size=5&sort=titulo,asc`
 
@@ -102,6 +104,23 @@ Exemplo ilustrativo de resposta atualizada:
 
 O estado é conservador: mesmo se uma atualização já refletir outros eventos ainda sem recibo, a projeção permanece `DESATUALIZADA` até todos serem processados. Mensagens na DLQ também podem manter esse estado até intervenção. `atualizadoEm` é o instante da última projeção (ISO 8601 UTC). A disponibilidade é capacidade menos ingressos vendidos; o percentual é vendidos × 100 / capacidade, arredondado a duas casas com HALF_UP. A receita é a soma persistida dos ingressos atuais, não um relatório de pagamentos reais.
 
+Exemplo de primeira projeção ainda pendente (200):
+
+```json
+{
+  "sessaoId": 1,
+  "status": "PENDENTE",
+  "capacidade": null,
+  "ingressosVendidos": null,
+  "ingressosInteira": null,
+  "ingressosMeia": null,
+  "ingressosDisponiveis": null,
+  "percentualOcupacao": null,
+  "receitaTotal": null,
+  "atualizadoEm": null
+}
+```
+
 A aplicação prática é processamento assíncrono de eventos, com consistência eventual e sem garantia de latência fixa. A rota é somente leitura: não publica eventos nem altera a projeção. Ela funciona com o broker indisponível se o PostgreSQL estiver acessível. Não use a projeção como autorização para vender ingressos; as regras do domínio continuam consultando os dados transacionais.
 
 ## Integridade nas alterações
@@ -129,4 +148,4 @@ Exemplo ilustrativo (`DELETE /filmes/1` com sessões vinculadas):
 {"status":409,"erro":"Conflict","mensagem":"Existem sessões vinculadas a este recurso.","caminho":"/filmes/1","timestamp":"2026-11-29T22:00:00","campos":[]}
 ```
 
-O `ApiExceptionHandler` continua usando `ErroDTO` (`status`, `erro`, `mensagem`, `caminho`, `timestamp`, `campos`).
+Para as exceções tratadas, o `ApiExceptionHandler` usa `ErroDTO` (`status`, `erro`, `mensagem`, `caminho`, `timestamp`, `campos`). A lista `campos` contém objetos `{campo, mensagem}` para falhas de Bean Validation e é vazia nos demais erros tratados. Erros do framework não abrangidos pelo handler podem ter outro formato. Veja os exemplos de 400, 404 e 409 no [README](../README.md#7-erros-http).
