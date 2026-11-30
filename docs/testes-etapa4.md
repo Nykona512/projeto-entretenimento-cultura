@@ -1,5 +1,7 @@
 # Testes da etapa 4 — Infraestrutura RabbitMQ
 
+> Roteiro histórico da etapa 4. A partir da etapa 5, o producer e o consumer estão ativos; consulte [testes da etapa 5](testes-etapa5.md) para o fluxo completo. O número de consumidores da fila principal passa a ser pelo menos um após a inicialização.
+
 Esta etapa não implementa ainda o producer, o consumer ou o Transactional Outbox. Não publica mensagens de negócio e não altera o schema do banco. Os testes abaixo comprovam somente a topologia do broker, a conexão AMQP e a continuidade da API; o aceite da carta secreta exigirá também o fluxo completo na etapa seguinte.
 
 ## 1. Inicialização e topologia

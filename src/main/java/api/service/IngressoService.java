@@ -1,6 +1,7 @@
 package api.service;
 
 import api.dto.*;
+import api.mensageria.Outbox;
 import api.mapper.IngressoMapper;
 import api.model.*;
 import api.repository.IngressoRepository;
@@ -23,13 +24,15 @@ public class IngressoService {
     private final PedidoRepository pedidos;
     private final IngressoMapper mapper;
     private final EscritaCinema escrita;
+    private final Outbox outbox;
 
     public IngressoService(IngressoRepository repo, PedidoRepository pedidos, IngressoMapper mapper,
-                           EscritaCinema escrita) {
+                           EscritaCinema escrita, Outbox outbox) {
         this.repo = repo;
         this.pedidos = pedidos;
         this.mapper = mapper;
         this.escrita = escrita;
+        this.outbox = outbox;
     }
 
     @Transactional
@@ -42,6 +45,7 @@ public class IngressoService {
         validarQuantidade(existentes.size() + 1);
         Ingresso novo = emitir(existentes.getFirst().sessao, pedido, dados.tipo());
         recalcularTotal(pedido);
+        outbox.registrar(novo.sessao.id);
         return mapper.paraResponse(novo);
     }
 
@@ -84,6 +88,7 @@ public class IngressoService {
         ingresso.valor = calcularValor(ingresso.sessao, dados.tipo());
         repo.saveAndFlush(ingresso);
         recalcularTotal(ingresso.pedido);
+        outbox.registrar(ingresso.sessao.id);
         return mapper.paraResponse(ingresso);
     }
 
@@ -96,9 +101,11 @@ public class IngressoService {
         if (repo.findByPedidoIdOrderByIdAsc(pedido.id).size() == 1) {
             throw new ConflitoException("O pedido deve conter pelo menos um ingresso. Para cancelar o último, exclua o pedido.");
         }
+        long sessaoId = ingresso.sessao.id;
         repo.delete(ingresso);
         repo.flush();
         recalcularTotal(pedido);
+        outbox.registrar(sessaoId);
     }
 
     private Ingresso buscarEntidade(Long id) {

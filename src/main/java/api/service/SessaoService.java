@@ -1,6 +1,7 @@
 package api.service;
 
 import api.dto.*;
+import api.mensageria.Outbox;
 import api.mapper.SessaoMapper;
 import api.model.*;
 import api.repository.IngressoRepository;
@@ -24,15 +25,17 @@ public class SessaoService {
     private final SalaService salas;
     private final SessaoMapper mapper;
     private final EscritaCinema escrita;
+    private final Outbox outbox;
 
     public SessaoService(SessaoRepository repo, IngressoRepository ingressos, FilmeService filmes,
-                         SalaService salas, SessaoMapper mapper, EscritaCinema escrita) {
+                         SalaService salas, SessaoMapper mapper, EscritaCinema escrita, Outbox outbox) {
         this.repo = repo;
         this.ingressos = ingressos;
         this.filmes = filmes;
         this.salas = salas;
         this.mapper = mapper;
         this.escrita = escrita;
+        this.outbox = outbox;
     }
 
     @Transactional
@@ -41,7 +44,9 @@ public class SessaoService {
         Filme filme = filmes.buscarEntidade(d.filmeId());
         Sala sala = salas.buscarEntidade(d.salaId());
         validarHorario(null, filme, sala, d.inicio());
-        return mapper.paraResponse(repo.save(new Sessao(filme, sala, d.inicio(), d.precoInteira())));
+        Sessao sessao = repo.save(new Sessao(filme, sala, d.inicio(), d.precoInteira()));
+        outbox.registrar(sessao.id);
+        return mapper.paraResponse(sessao);
     }
 
     @Transactional(readOnly = true)
@@ -81,7 +86,9 @@ public class SessaoService {
         sessao.sala = sala;
         sessao.inicio = d.inicio();
         sessao.precoInteira = d.precoInteira();
-        return mapper.paraResponse(repo.save(sessao));
+        repo.save(sessao);
+        outbox.registrar(sessao.id);
+        return mapper.paraResponse(sessao);
     }
 
     @Transactional

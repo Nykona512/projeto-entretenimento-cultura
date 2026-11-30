@@ -1,6 +1,7 @@
 package api.service;
 
 import api.dto.*;
+import api.mensageria.Outbox;
 import api.mapper.*;
 import api.model.*;
 import api.repository.*;
@@ -30,10 +31,11 @@ public class PedidoService {
     private final IngressoMapper ingressoMapper;
     private final PedidoMapper pedidoMapper;
     private final EscritaCinema escrita;
+    private final Outbox outbox;
 
     public PedidoService(PedidoRepository pedidos, SessaoRepository sessoes, IngressoRepository ingressos,
                          IngressoService ingressoService, IngressoMapper ingressoMapper, PedidoMapper pedidoMapper,
-                         EscritaCinema escrita) {
+                         EscritaCinema escrita, Outbox outbox) {
         this.pedidos = pedidos;
         this.sessoes = sessoes;
         this.ingressos = ingressos;
@@ -41,6 +43,7 @@ public class PedidoService {
         this.ingressoMapper = ingressoMapper;
         this.pedidoMapper = pedidoMapper;
         this.escrita = escrita;
+        this.outbox = outbox;
     }
 
     @Transactional
@@ -49,7 +52,9 @@ public class PedidoService {
         IngressoService.validarQuantidade(dados.ingressos().size());
         Sessao sessao = buscarSessaoAberta(dados.sessaoId());
         Pedido pedido = pedidos.save(new Pedido(LocalDateTime.now(), BigDecimal.ZERO));
-        return preencherPedido(pedido, sessao, dados);
+        PedidoResponse resposta = preencherPedido(pedido, sessao, dados);
+        outbox.registrar(sessao.id);
+        return resposta;
     }
 
     @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
@@ -94,11 +99,17 @@ public class PedidoService {
         List<Ingresso> antigos = ingressos.findByPedidoIdOrderByIdAsc(id);
         antigos.forEach(i -> IngressoService.validarSessaoAberta(i.sessao));
         Sessao novaSessao = buscarSessaoAberta(dados.sessaoId());
+        List<Long> sessoesAntigas = antigos.stream().map(i -> i.sessao.id).distinct().toList();
         // Libera as vagas anteriores na mesma transação. Se a nova compra falhar,
         // o rollback restaura todos os ingressos originais e o total do pedido.
         ingressos.deleteAll(antigos);
         ingressos.flush();
-        return preencherPedido(pedido, novaSessao, dados);
+        PedidoResponse resposta = preencherPedido(pedido, novaSessao, dados);
+        // Atualiza a sessão de origem e a de destino, sem eventos duplicados na mesma sessão.
+        sessoesAntigas.stream()
+                .filter(sessaoId -> !sessaoId.equals(novaSessao.id)).forEach(outbox::registrar);
+        outbox.registrar(novaSessao.id);
+        return resposta;
     }
 
     @Transactional
@@ -107,9 +118,11 @@ public class PedidoService {
         Pedido pedido = buscarEntidade(id);
         List<Ingresso> itens = ingressos.findByPedidoIdOrderByIdAsc(id);
         itens.forEach(i -> IngressoService.validarSessaoAberta(i.sessao));
+        List<Long> sessoesAfetadas = itens.stream().map(i -> i.sessao.id).distinct().toList();
         ingressos.deleteAll(itens);
         ingressos.flush();
         pedidos.delete(pedido);
+        sessoesAfetadas.forEach(outbox::registrar);
     }
 
     private PedidoResponse preencherPedido(Pedido pedido, Sessao sessao, PedidoRequest dados) {
