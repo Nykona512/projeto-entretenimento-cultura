@@ -2,7 +2,7 @@
 
 API REST para gerenciar filmes, salas, sessões e compras de ingressos de cinema. O sistema permite organizar a programação e vender ingressos inteiros ou meia-entrada, aplicando regras de negócio no servidor.
 
-Projeto Final da disciplina de Backend (Engenharia de Software, SATC). **N3 em desenvolvimento: carta C5 — Arca e adequação do CRUD, sobre a base da Etapa 1.**
+Projeto Final da disciplina de Backend (Engenharia de Software, SATC). **N3 em desenvolvimento: carta C5 — Arca, CRUD validado e infraestrutura da carta secreta, sobre a base da Etapa 1.**
 
 ## Índice
 
@@ -14,6 +14,7 @@ Projeto Final da disciplina de Backend (Engenharia de Software, SATC). **N3 em d
 - [Rotas](#rotas)
 - [Como executar](#como-executar)
 - [Carta C5 — Arca](#carta-c5--arca)
+- [Carta secreta — Mensageiro Interestelar](#carta-secreta--mensageiro-interestelar)
 - [Situação do projeto](#situação-do-projeto)
 - [Documentação](#documentação)
 
@@ -56,6 +57,7 @@ Cinemas precisam organizar seus filmes, salas, horários de exibição e vendas 
 | Framework | Spring Boot 3.5.16 (Web, Validation, Data JPA) |
 | Banco de dados | PostgreSQL 16 em Docker |
 | Infraestrutura | Docker multi-stage e Docker Compose |
+| Mensageria | RabbitMQ 4.2 e Spring AMQP (infraestrutura; fluxo de domínio ainda pendente) |
 | Migrations | Flyway |
 | Documentação da API | springdoc-openapi (Swagger UI) |
 
@@ -144,7 +146,7 @@ Um campo inválido também devolve `400`, com a lista `campos` identificando o p
 
 ### Limitações e próximos passos
 
-A API ainda não processa estatísticas por mensageria; isso será implementado na carta secreta. Pagamentos reais, escolha de poltronas e autenticação estão fora do escopo. A escrita é serializada por um lock transacional do PostgreSQL para simplificar a garantia das regras de negócio; isso limita o paralelismo de escrita, mas não bloqueia as consultas comuns.
+O RabbitMQ e sua topologia estão configurados; o producer, o consumer, o Outbox e as estatísticas ainda serão implementados na carta secreta. Pagamentos reais, escolha de poltronas e autenticação estão fora do escopo. A escrita é serializada por um lock transacional do PostgreSQL para simplificar a garantia das regras de negócio; isso limita o paralelismo de escrita, mas não bloqueia as consultas comuns.
 
 O contrato completo, com todas as rotas, os DTOs e exemplos, está em [docs/contrato-da-api.md](docs/contrato-da-api.md).
 
@@ -160,12 +162,13 @@ cd projeto-entretenimento-cultura
 docker compose up
 ```
 
-O Compose constrói a imagem da API quando necessário, inicia o PostgreSQL e aguarda seu healthcheck. A API se conecta a `postgres:5432` na rede interna, e o Flyway aplica as migrations automaticamente. Aguarde o log `Started Application` antes de acessar as rotas. Após alterações no código ou Dockerfile, execute `docker compose up --build` para reconstruir a imagem.
+O Compose constrói a imagem da API quando necessário, inicia PostgreSQL e RabbitMQ, e aguarda apenas o healthcheck do PostgreSQL antes de iniciar a API. A API se conecta a `postgres:5432` na rede interna, e o Flyway aplica as migrations automaticamente. Aguarde o log `Started Application` antes de acessar as rotas. Após alterações no código ou Dockerfile, execute `docker compose up --build` para reconstruir a imagem.
 
 | Endereço | O que é |
 |---|---|
 | <http://localhost:8080/swagger-ui.html> | Swagger UI: rotas com **Try it out** para enviar requisições |
 | <http://localhost:8080/v3/api-docs> | Contrato OpenAPI em JSON |
+| <http://localhost:15672> | Painel do RabbitMQ (usuário `cinema`, senha `cinema-local`) |
 
 Para testar as rotas, use o Swagger UI ou o **Postman**. No Postman: **Import** → **Link** → `http://localhost:8080/v3/api-docs`.
 
@@ -178,7 +181,7 @@ docker compose logs -f api  # acompanha os logs da API
 docker compose down         # para e remove containers; preserva o volume do banco
 ```
 
-**Atenção:** `docker compose down -v` apaga os dados armazenados no volume do PostgreSQL. Não use esse comando apenas para reiniciar o sistema.
+**Atenção:** `docker compose down -v` apaga os dados armazenados nos volumes do PostgreSQL e do RabbitMQ. Não use esse comando apenas para reiniciar o sistema.
 
 ### Execução da API pelo Maven (alternativa para desenvolvimento)
 
@@ -186,7 +189,7 @@ Requer JDK 21 no computador. Se a API em Docker estiver em execução, pare-a pr
 
 ```bash
 docker compose stop api
-docker compose up -d postgres
+docker compose up -d postgres rabbitmq
 ./mvnw spring-boot:run
 ```
 
@@ -194,11 +197,19 @@ No Windows, use `.\mvnw.cmd spring-boot:run` no lugar do último comando. O `app
 
 ## Carta C5 — Arca
 
-O `Dockerfile` utiliza duas etapas: Maven 3.9.12 com JDK 21 gera o JAR executável, e Eclipse Temurin JRE 21 executa o JAR sem ferramentas de compilação e sem privilégios de root. O Compose reúne os serviços `api` e `postgres`, com healthcheck do banco, rede interna e volume persistente. As variáveis `SPRING_DATASOURCE_*` sobrescrevem as propriedades locais do Spring Boot quando a API roda no container.
+O `Dockerfile` utiliza duas etapas: Maven 3.9.12 com JDK 21 gera o JAR executável, e Eclipse Temurin JRE 21 executa o JAR sem ferramentas de compilação e sem privilégios de root. O Compose reúne os serviços `api`, `postgres` e `rabbitmq`, com healthchecks, rede interna e volumes persistentes separados. As variáveis `SPRING_DATASOURCE_*` sobrescrevem as propriedades locais do Spring Boot quando a API roda no container.
 
-As portas 8080 (API) e 5437 (PostgreSQL) são publicadas apenas na interface local, pois o ambiente é de desenvolvimento. As credenciais `projeto` são locais, não de produção.
+As portas 8080 (API), 5437 (PostgreSQL), 5672 (AMQP) e 15672 (painel RabbitMQ) são publicadas apenas na interface local. As credenciais são locais, não de produção.
 
-A configuração da carta está implementada e o grupo relatou funcionamento da versão anterior. Reconstrua a imagem e valide novamente após as mudanças desta etapa. A carta secreta será implementada posteriormente.
+A configuração da C5 está implementada e o grupo confirmou o funcionamento da versão anterior e dos testes de CRUD da etapa 3. Reconstrua a imagem e valide novamente após as mudanças desta etapa.
+
+## Carta secreta — Mensageiro Interestelar
+
+**Aplicação prática planejada:** processamento em tempo real de eventos de compra, alteração e cancelamento, para atualizar estatísticas de venda e ocupação de sessões. A etapa 4 prepara o broker RabbitMQ e a comunicação AMQP; ainda não publica nem consome eventos de negócio.
+
+A configuração `RabbitMqConfig` declara a exchange direta `cinema.eventos`, a fila durável `cinema.sessoes.estatisticas` e seu binding com a chave `sessao.estatisticas.atualizar`. Há também um destino durável de mensagens rejeitadas (`cinema.eventos.erros` → `cinema.sessoes.estatisticas.erros`). O `InicializadorRabbitMq` declara a topologia em segundo plano, verifica as filas periodicamente e tenta restabelecer a conexão em caso de falha. A API depende apenas do PostgreSQL para iniciar, não do RabbitMQ. Os publisher confirms e returns foram configurados para o futuro Outbox, mas ainda precisam ser usados pelo producer.
+
+Para validar a infraestrutura, siga [docs/testes-etapa4.md](docs/testes-etapa4.md).
 
 ## Situação do projeto
 
@@ -206,9 +217,9 @@ A configuração da carta está implementada e o grupo relatou funcionamento da 
 |---|---|
 | Desenho | Definido: problema e três regras neste README, modelo de domínio e contrato da API na pasta `docs/`. |
 | Estrutura | Cinco entidades persistidas por `V1__criar_tabelas.sql`, com relacionamentos `@OneToMany` e `@ManyToOne`, Services, DTOs, Mappers e Controllers. |
-| API e regras | 25 operações REST implementadas, com CRUD, paginação, ordenação, filtros e validações de integridade. A execução da versão atual ainda precisa ser testada. |
+| API e regras | 25 operações REST implementadas, com CRUD, paginação, ordenação, filtros e validações de integridade. Os testes funcionais da etapa 3 passaram no ambiente do grupo; a etapa 4 ainda precisa ser validada após a reconstrução. |
 
-**Pendências da N3:** validar a versão atual, RabbitMQ, processamento assíncrono, documentação e apresentação final.
+**Pendências da N3:** validar a infraestrutura RabbitMQ, implementar Outbox, producer, consumer e estatísticas, realizar testes finais e concluir documentação e apresentação.
 
 ## Testes de regressão
 
@@ -223,3 +234,4 @@ Com a API em execução (`docker compose up --build`), execute `python scripts/t
 | [Autoavaliação](docs/autoavaliacao.md) | Critérios de revisão do código para o grupo preencher e conferir |
 | [Plano da Carta](docs/plano-da-carta.md) | Planejamento da C5 e da carta secreta |
 | [Testes da etapa 3](docs/testes-etapa3.md) | Roteiro de validação do CRUD e das regras |
+| [Testes da etapa 4](docs/testes-etapa4.md) | Topologia RabbitMQ, disponibilidade da API e recuperação do broker |

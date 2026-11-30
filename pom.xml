@@ -57,6 +57,13 @@
             <artifactId>spring-boot-starter-data-jpa</artifactId>
         </dependency>
 
+        <!-- Carta secreta: integra o Spring com um broker RabbitMQ real.
+             A versão do Spring AMQP é gerenciada pelo starter-parent. -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-amqp</artifactId>
+        </dependency>
+
         <!-- Aula 08: driver JDBC que permite ao Java conversar com o PostgreSQL. -->
         <dependency>
             <!-- Grupo oficial do driver PostgreSQL. -->
