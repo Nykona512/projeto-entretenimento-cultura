@@ -1,7 +1,7 @@
 package api.service;
 
-import api.dto.SessaoEstatisticasResponse;
 import api.dto.SessaoEstatisticasResponse.Estado;
+import api.dto.SessaoEstatisticasResponse;
 import api.repository.SessaoEstatisticasRepository;
 import java.math.BigDecimal;
 import java.math.RoundingMode;

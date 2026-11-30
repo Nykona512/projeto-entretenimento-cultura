@@ -76,7 +76,7 @@ def publicar_duplicado(evento_id, sessao):
                        'payload': json.dumps({'eventoId': evento_id, 'sessaoId': sessao}),
                        'payload_encoding': 'string'}).encode()
     auth = base64.b64encode(b'cinema:cinema-local').decode()
-    url = 'http://localhost:15672/api/exchanges/%2F/cinema.eventos/publish'
+    url = 'http://127.0.0.1:15672/api/exchanges/%2F/cinema.eventos/publish'
     for method in ('PUT', 'POST'):
         req = Request(url, data=body, method=method,
                       headers={'Authorization': 'Basic ' + auth, 'Content-Type': 'application/json'})

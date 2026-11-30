@@ -167,8 +167,8 @@ def main():
         assert endereco.strip().endswith(':' + host), f'{servico}: porta inesperada {endereco}'
     executar(sys.executable, str(ROOT / 'scripts/testar_etapa4.py'))
     migracoes = e5.sql("SELECT version || ':' || success::text FROM flyway_schema_history WHERE version IS NOT NULL ORDER BY installed_rank")
-    assert {'1:true', '2:true'} <= set(migracoes.splitlines()), migracoes
-    print('OK: migrations V1 e V2 aplicadas', flush=True)
+    assert {'1:true', '2:true', '3:true'} <= set(migracoes.splitlines()), migracoes
+    print('OK: migrations V1, V2 e V3 aplicadas', flush=True)
     verificar_contrato(e3)
     for etapa in (3, 5, 6):
         executar(sys.executable, str(ROOT / f'scripts/testar_etapa{etapa}.py'))

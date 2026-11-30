@@ -17,7 +17,9 @@ final class Paginacao {
                 throw new RegraDeNegocioException("Campo de ordenação inválido: " + ordem.getProperty());
             }
         }
-        if (sort.getOrderFor("id") == null) sort = sort.and(Sort.by("id"));
+        if (sort.getOrderFor("id") == null) {
+            sort = sort.and(Sort.by("id"));
+        }
         return PageRequest.of(pagina.getPageNumber(), pagina.getPageSize(), sort);
     }
 }

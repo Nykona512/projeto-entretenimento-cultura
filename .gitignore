@@ -41,3 +41,6 @@ build/
 ### Python (scripts de teste) ###
 __pycache__/
 *.pyc
+
+# Relatório local de carga
+carga-n3*.json

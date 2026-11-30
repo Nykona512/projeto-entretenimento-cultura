@@ -1,9 +1,13 @@
 package api.service;
 
-import api.dto.*;
-import api.mensageria.Outbox;
+import api.dto.PaginaResponse;
+import api.dto.SessaoRequest;
+import api.dto.SessaoResponse;
 import api.mapper.SessaoMapper;
-import api.model.*;
+import api.mensageria.Outbox;
+import api.model.Filme;
+import api.model.Sala;
+import api.model.Sessao;
 import api.repository.IngressoRepository;
 import api.repository.SessaoRepository;
 import jakarta.persistence.criteria.Predicate;
@@ -57,13 +61,22 @@ public class SessaoService {
         }
         Specification<Sessao> filtro = (root, query, cb) -> {
             List<Predicate> condicoes = new ArrayList<>();
-            if (filmeId != null) condicoes.add(cb.equal(root.get("filme").get("id"), filmeId));
-            if (salaId != null) condicoes.add(cb.equal(root.get("sala").get("id"), salaId));
-            if (inicioDe != null) condicoes.add(cb.greaterThanOrEqualTo(root.<LocalDateTime>get("inicio"), inicioDe));
-            if (inicioAte != null) condicoes.add(cb.lessThanOrEqualTo(root.<LocalDateTime>get("inicio"), inicioAte));
+            if (filmeId != null) {
+                condicoes.add(cb.equal(root.get("filme").get("id"), filmeId));
+            }
+            if (salaId != null) {
+                condicoes.add(cb.equal(root.get("sala").get("id"), salaId));
+            }
+            if (inicioDe != null) {
+                condicoes.add(cb.greaterThanOrEqualTo(root.<LocalDateTime>get("inicio"), inicioDe));
+            }
+            if (inicioAte != null) {
+                condicoes.add(cb.lessThanOrEqualTo(root.<LocalDateTime>get("inicio"), inicioAte));
+            }
             return cb.and(condicoes.toArray(Predicate[]::new));
         };
-        return PaginaResponse.de(repo.findAll(filtro, Paginacao.validar(pagina, "id", "inicio", "precoInteira")).map(mapper::paraResponse));
+        return PaginaResponse.de(repo.findAll(filtro,
+                Paginacao.validar(pagina, "id", "inicio", "precoInteira")).map(mapper::paraResponse));
     }
 
     @Transactional(readOnly = true)
@@ -77,8 +90,12 @@ public class SessaoService {
         Sessao sessao = buscarEntidade(id);
         boolean mudou = !Objects.equals(sessao.filme.id, d.filmeId()) || !Objects.equals(sessao.sala.id, d.salaId())
                 || !sessao.inicio.equals(d.inicio()) || sessao.precoInteira.compareTo(d.precoInteira()) != 0;
-        if (!mudou) return mapper.paraResponse(sessao);
-        if (ingressos.existsBySessaoId(id)) throw new ConflitoException("Não é possível alterar uma sessão com ingressos emitidos.");
+        if (!mudou) {
+            return mapper.paraResponse(sessao);
+        }
+        if (ingressos.existsBySessaoId(id)) {
+            throw new ConflitoException("Não é possível alterar uma sessão com ingressos emitidos.");
+        }
         Filme filme = filmes.buscarEntidade(d.filmeId());
         Sala sala = salas.buscarEntidade(d.salaId());
         validarHorario(id, filme, sala, d.inicio());
@@ -95,18 +112,23 @@ public class SessaoService {
     public void delete(Long id) {
         escrita.bloquear();
         Sessao sessao = buscarEntidade(id);
-        if (ingressos.existsBySessaoId(id)) throw new ConflitoException("Existem ingressos vinculados a esta sessão.");
+        if (ingressos.existsBySessaoId(id)) {
+            throw new ConflitoException("Existem ingressos vinculados a esta sessão.");
+        }
         repo.delete(sessao);
     }
 
     private Sessao buscarEntidade(Long id) {
-        return repo.findById(id).orElseThrow(() -> new RecursoNaoEncontradoException("Sessão não encontrada: " + id));
+        return repo.findById(id)
+                .orElseThrow(() -> new RecursoNaoEncontradoException("Sessão não encontrada: " + id));
     }
 
     private void validarHorario(Long ignorarId, Filme filme, Sala sala, LocalDateTime inicio) {
         LocalDateTime novoFim = inicio.plusMinutes((long) filme.duracaoMinutos + 20);
         for (Sessao existente : repo.findBySalaId(sala.id)) {
-            if (Objects.equals(existente.id, ignorarId)) continue;
+            if (Objects.equals(existente.id, ignorarId)) {
+                continue;
+            }
             LocalDateTime fim = existente.inicio.plusMinutes((long) existente.filme.duracaoMinutos + 20);
             if (inicio.isBefore(fim) && existente.inicio.isBefore(novoFim)) {
                 throw new RegraDeNegocioException("R2: O horário informado apresenta conflito com outra sessão nesta sala.");

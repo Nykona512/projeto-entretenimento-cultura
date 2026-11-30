@@ -1,5 +1,6 @@
 """Teste HTTP de regressão da N3. Uso: python scripts/testar_etapa3.py [URL]."""
 import json
+import os
 import sys
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta
@@ -8,7 +9,8 @@ from urllib.parse import urlencode
 from urllib.request import Request, urlopen
 from uuid import uuid4
 
-BASE = (sys.argv[1] if len(sys.argv) > 1 else 'http://localhost:8080').rstrip('/')
+BASE = (sys.argv[1] if __name__ == '__main__' and len(sys.argv) > 1
+        else os.environ.get('CINEMA_API_URL', 'http://localhost:8080')).rstrip('/')
 TAG = 'N3-teste-' + uuid4().hex[:12]
 
 

@@ -31,7 +31,9 @@ public class ProcessamentoEvento {
         int inseridos = jdbc.update("""
                 INSERT INTO evento_processado (evento_id) VALUES (?) ON CONFLICT DO NOTHING
                 """, evento.eventoId());
-        if (inseridos == 0) return false;
+        if (inseridos == 0) {
+            return false;
+        }
 
         // Recalcula o estado atual; não soma deltas que poderiam chegar fora de ordem.
         // Se a sessão foi excluída, SELECT não retorna linhas (a FK já removeu a projeção).

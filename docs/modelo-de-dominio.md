@@ -78,3 +78,5 @@ erDiagram
 A ligação lógica `evento_outbox.sessao_id` não é FK: eventos e recibos sobrevivem à exclusão da sessão. Cada evento tem no máximo um recibo; cada sessão tem no máximo uma projeção. A V2 cria um índice parcial para publicação pendente e um índice em `ingresso(sessao_id)`, além de gerar eventos iniciais das sessões existentes. O Flyway controla as migrations em sua tabela de histórico própria. São cinco tabelas de negócio e três técnicas, sem contar o histórico Flyway.
 
 A estatística não substitui `ingresso` para validar disponibilidade. O consumidor recalcula a projeção com base nos ingressos atuais, em uma transação que grava também o recibo do evento. Consulte a [arquitetura](arquitetura.md).
+
+A migration `V3__indices_desempenho.sql` acrescenta índices por sessão no Outbox, por pedido nos ingressos e por sala/filme nas sessões. Não modifica tabelas, registros ou constraints das versões anteriores.

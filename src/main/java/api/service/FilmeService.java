@@ -1,15 +1,17 @@
 package api.service;
 
-import api.dto.*;
+import api.dto.FilmeRequest;
+import api.dto.FilmeResponse;
+import api.dto.PaginaResponse;
 import api.mapper.FilmeMapper;
 import api.model.Filme;
 import api.repository.FilmeRepository;
 import api.repository.SessaoRepository;
-import java.util.Locale;
-import java.util.Objects;
 import jakarta.persistence.criteria.Predicate;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
+import java.util.Objects;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
@@ -42,10 +44,13 @@ public class FilmeService {
             if (titulo != null && !titulo.isBlank()) {
                 condicoes.add(cb.gt(cb.locate(cb.lower(root.<String>get("titulo")), titulo.strip().toLowerCase(Locale.ROOT)), 0));
             }
-            if (duracaoMinutos != null) condicoes.add(cb.equal(root.get("duracaoMinutos"), duracaoMinutos));
+            if (duracaoMinutos != null) {
+                condicoes.add(cb.equal(root.get("duracaoMinutos"), duracaoMinutos));
+            }
             return cb.and(condicoes.toArray(Predicate[]::new));
         };
-        return PaginaResponse.de(repo.findAll(filtro, Paginacao.validar(pagina, "id", "titulo", "duracaoMinutos")).map(mapper::paraResponse));
+        return PaginaResponse.de(repo.findAll(filtro,
+                Paginacao.validar(pagina, "id", "titulo", "duracaoMinutos")).map(mapper::paraResponse));
     }
 
     @Transactional(readOnly = true)
@@ -70,11 +75,14 @@ public class FilmeService {
     public void delete(Long id) {
         escrita.bloquear();
         Filme entidade = buscarEntidade(id);
-        if (sessoes.existsByFilmeId(id)) throw new ConflitoException("Existem sessões vinculadas a este recurso.");
+        if (sessoes.existsByFilmeId(id)) {
+            throw new ConflitoException("Existem sessões vinculadas a este recurso.");
+        }
         repo.delete(entidade);
     }
 
     public Filme buscarEntidade(Long id) {
-        return repo.findById(id).orElseThrow(() -> new RecursoNaoEncontradoException("Filme não encontrado: " + id));
+        return repo.findById(id)
+                .orElseThrow(() -> new RecursoNaoEncontradoException("Filme não encontrado: " + id));
     }
 }

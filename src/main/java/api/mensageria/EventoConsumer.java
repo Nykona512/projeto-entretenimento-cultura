@@ -29,7 +29,9 @@ public class EventoConsumer {
         EventoSessao evento;
         try {
             evento = json.readValue(mensagem.getBody(), EventoSessao.class);
-            if (evento == null) throw new IllegalArgumentException("Mensagem vazia.");
+            if (evento == null) {
+                throw new IllegalArgumentException("Mensagem vazia.");
+            }
         } catch (IOException | IllegalArgumentException e) {
             throw new AmqpRejectAndDontRequeueException("JSON de evento inválido.", e);
         }

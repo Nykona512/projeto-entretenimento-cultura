@@ -61,7 +61,7 @@ A seta contínua entre a API e o PostgreSQL indica uma dependência indispensáv
 
 O Dockerfile usa dois estágios: Maven 3.9.12/JDK 21 compila o JAR; Temurin JRE 21 o executa como UID/GID 10001. O Compose publica a API na porta local 8080, PostgreSQL na 5437, AMQP na 5672 e o painel RabbitMQ na 15672, somente em `127.0.0.1`.
 
-A API usa `postgres:5432` e `rabbitmq:5672` na rede interna. `depends_on` aguarda somente o healthcheck do PostgreSQL. Flyway aplica V1 e V2; Hibernate valida as tabelas mapeadas. A topologia AMQP é inicializada em segundo plano, permitindo que a API inicie mesmo com o broker desligado. Os volumes nomeados do PostgreSQL e do RabbitMQ preservam dados após `docker compose down` sem `-v`.
+A API usa `postgres:5432` e `rabbitmq:5672` na rede interna. `depends_on` aguarda somente o healthcheck do PostgreSQL. Flyway aplica V1, V2 e V3; Hibernate valida as tabelas mapeadas. A topologia AMQP é inicializada em segundo plano, permitindo que a API inicie mesmo com o broker desligado. Os volumes nomeados do PostgreSQL e do RabbitMQ preservam dados após `docker compose down` sem `-v`.
 
 ## 2. Mensageria (C★)
 
@@ -158,3 +158,9 @@ O estado `ATUALIZADA` exige projeção e ausência de eventos sem recibo. `DESAT
 ## 3. Evidências de execução
 
 Os scripts `scripts/testar_etapa3.py` a `scripts/testar_etapa7.py` cobrem os fluxos funcionais e a infraestrutura local. O grupo informou aprovação da suíte da etapa 7 em seu ambiente. Consulte [testes-etapa7.md](testes-etapa7.md) para reprodução, persistência opcional e clone limpo. Esta documentação não substitui o teste em execução.
+
+## Desempenho e limites de capacidade
+
+A V3 indexa `evento_outbox(sessao_id, id)`, `ingresso(pedido_id, id)`, `sessao(sala_id, inicio)` e `sessao(filme_id)`. Isso favorece as consultas de pendências, compras e programação; não elimina o custo de verificar o histórico de uma sessão. O SQL por requisição fica desligado por padrão (pode ser ligado com `SPRING_JPA_SHOW_SQL=true`).
+
+O lock transacional global protege a consistência entre vendas, alterações e projeções, mas serializa escritas. O producer aguarda confirmação individual, com lotes limitados, e o consumidor recalcula a projeção. Assim, picos podem acumular eventos no Outbox ou na fila; o tempo de drenagem deve ser medido separadamente da latência HTTP. Não há garantia de throughput, de disponibilidade sob saturação ilimitada, ou de recuperação automática de mensagens definitivamente enviadas à DLQ. Veja [testes-carga-n3.md](testes-carga-n3.md).

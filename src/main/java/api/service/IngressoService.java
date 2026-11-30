@@ -1,9 +1,15 @@
 package api.service;
 
-import api.dto.*;
-import api.mensageria.Outbox;
+import api.dto.IngressoRequest;
+import api.dto.IngressoResponse;
+import api.dto.ItemIngressoRequest;
+import api.dto.PaginaResponse;
 import api.mapper.IngressoMapper;
-import api.model.*;
+import api.mensageria.Outbox;
+import api.model.Ingresso;
+import api.model.Pedido;
+import api.model.Sessao;
+import api.model.TipoIngresso;
 import api.repository.IngressoRepository;
 import api.repository.PedidoRepository;
 import jakarta.persistence.criteria.Predicate;
@@ -41,7 +47,9 @@ public class IngressoService {
         Pedido pedido = pedidos.findById(dados.pedidoId()).orElseThrow(() ->
                 new RecursoNaoEncontradoException("Pedido não encontrado: " + dados.pedidoId()));
         List<Ingresso> existentes = repo.findByPedidoIdOrderByIdAsc(pedido.id);
-        if (existentes.isEmpty()) throw new ConflitoException("Pedido sem ingressos: não é possível determinar a sessão.");
+        if (existentes.isEmpty()) {
+            throw new ConflitoException("Pedido sem ingressos: não é possível determinar a sessão.");
+        }
         validarQuantidade(existentes.size() + 1);
         Ingresso novo = emitir(existentes.getFirst().sessao, pedido, dados.tipo());
         recalcularTotal(pedido);
@@ -55,7 +63,9 @@ public class IngressoService {
         if (repo.countBySessaoId(sessao.id) >= sessao.sala.capacidade) {
             throw new RegraDeNegocioException("Não há mais ingressos disponíveis para esta sessão.");
         }
-        if (tipo == TipoIngresso.MEIA) validarCotaMeia(sessao);
+        if (tipo == TipoIngresso.MEIA) {
+            validarCotaMeia(sessao);
+        }
         return repo.saveAndFlush(new Ingresso(sessao, pedido, tipo, calcularValor(sessao, tipo)));
     }
 
@@ -63,12 +73,19 @@ public class IngressoService {
     public PaginaResponse<IngressoResponse> getAll(Long sessaoId, Long pedidoId, TipoIngresso tipo, Pageable pagina) {
         Specification<Ingresso> filtro = (root, query, cb) -> {
             List<Predicate> condicoes = new ArrayList<>();
-            if (sessaoId != null) condicoes.add(cb.equal(root.get("sessao").get("id"), sessaoId));
-            if (pedidoId != null) condicoes.add(cb.equal(root.get("pedido").get("id"), pedidoId));
-            if (tipo != null) condicoes.add(cb.equal(root.get("tipo"), tipo));
+            if (sessaoId != null) {
+                condicoes.add(cb.equal(root.get("sessao").get("id"), sessaoId));
+            }
+            if (pedidoId != null) {
+                condicoes.add(cb.equal(root.get("pedido").get("id"), pedidoId));
+            }
+            if (tipo != null) {
+                condicoes.add(cb.equal(root.get("tipo"), tipo));
+            }
             return cb.and(condicoes.toArray(Predicate[]::new));
         };
-        return PaginaResponse.de(repo.findAll(filtro, Paginacao.validar(pagina, "id", "tipo", "valor")).map(mapper::paraResponse));
+        return PaginaResponse.de(repo.findAll(filtro,
+                Paginacao.validar(pagina, "id", "tipo", "valor")).map(mapper::paraResponse));
     }
 
     @Transactional(readOnly = true)
@@ -81,9 +98,13 @@ public class IngressoService {
         escrita.bloquear();
         Ingresso ingresso = buscarEntidade(id);
         validarSessaoAberta(ingresso.sessao);
-        if (ingresso.tipo == dados.tipo()) return mapper.paraResponse(ingresso);
+        if (ingresso.tipo == dados.tipo()) {
+            return mapper.paraResponse(ingresso);
+        }
         // Só a conversão de inteira para meia consome uma nova vaga na cota R1.
-        if (dados.tipo() == TipoIngresso.MEIA) validarCotaMeia(ingresso.sessao);
+        if (dados.tipo() == TipoIngresso.MEIA) {
+            validarCotaMeia(ingresso.sessao);
+        }
         ingresso.tipo = dados.tipo();
         ingresso.valor = calcularValor(ingresso.sessao, dados.tipo());
         repo.saveAndFlush(ingresso);
@@ -109,7 +130,8 @@ public class IngressoService {
     }
 
     private Ingresso buscarEntidade(Long id) {
-        return repo.findById(id).orElseThrow(() -> new RecursoNaoEncontradoException("Ingresso não encontrado: " + id));
+        return repo.findById(id)
+                .orElseThrow(() -> new RecursoNaoEncontradoException("Ingresso não encontrado: " + id));
     }
 
     private void validarCotaMeia(Sessao sessao) {
@@ -126,12 +148,18 @@ public class IngressoService {
     }
 
     static void validarQuantidade(int quantidade) {
-        if (quantidade < 1) throw new RegraDeNegocioException("O pedido deve conter pelo menos um ingresso.");
-        if (quantidade > 6) throw new RegraDeNegocioException("R3: O limite máximo permitido é de 6 ingressos por pedido.");
+        if (quantidade < 1) {
+            throw new RegraDeNegocioException("O pedido deve conter pelo menos um ingresso.");
+        }
+        if (quantidade > 6) {
+            throw new RegraDeNegocioException("R3: O limite máximo permitido é de 6 ingressos por pedido.");
+        }
     }
 
     static void validarSessaoAberta(Sessao sessao) {
-        if (!sessao.inicio.isAfter(LocalDateTime.now())) throw new RegraDeNegocioException("A sessão já começou.");
+        if (!sessao.inicio.isAfter(LocalDateTime.now())) {
+            throw new RegraDeNegocioException("A sessão já começou.");
+        }
     }
 
     void recalcularTotal(Pedido pedido) {

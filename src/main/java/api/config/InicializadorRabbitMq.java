@@ -1,12 +1,12 @@
 package api.config;
 
 import api.mensageria.EventoConsumer;
-import org.springframework.amqp.rabbit.listener.RabbitListenerEndpointRegistry;
-import org.springframework.amqp.rabbit.listener.MessageListenerContainer;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.amqp.AmqpException;
 import org.springframework.amqp.core.AmqpAdmin;
+import org.springframework.amqp.rabbit.listener.MessageListenerContainer;
+import org.springframework.amqp.rabbit.listener.RabbitListenerEndpointRegistry;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
@@ -37,8 +37,12 @@ public class InicializadorRabbitMq {
                 log.info("Topologia RabbitMQ do cinema disponível.");
             }
             MessageListenerContainer listener = registry.getListenerContainer(EventoConsumer.ID_LISTENER);
-            if (listener == null) throw new IllegalStateException("Listener de estatísticas não encontrado.");
-            if (!listener.isRunning()) listener.start();
+            if (listener == null) {
+                throw new IllegalStateException("Listener de estatísticas não encontrado.");
+            }
+            if (!listener.isRunning()) {
+                listener.start();
+            }
             disponivel = true;
             avisouFalha = false;
         } catch (AmqpException | IllegalStateException e) {

@@ -1,15 +1,17 @@
 package api.service;
 
-import api.dto.*;
+import api.dto.PaginaResponse;
+import api.dto.SalaRequest;
+import api.dto.SalaResponse;
 import api.mapper.SalaMapper;
 import api.model.Sala;
 import api.repository.SalaRepository;
 import api.repository.SessaoRepository;
-import java.util.Locale;
-import java.util.Objects;
 import jakarta.persistence.criteria.Predicate;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
+import java.util.Objects;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
@@ -42,10 +44,13 @@ public class SalaService {
             if (nome != null && !nome.isBlank()) {
                 condicoes.add(cb.gt(cb.locate(cb.lower(root.<String>get("nome")), nome.strip().toLowerCase(Locale.ROOT)), 0));
             }
-            if (capacidade != null) condicoes.add(cb.equal(root.get("capacidade"), capacidade));
+            if (capacidade != null) {
+                condicoes.add(cb.equal(root.get("capacidade"), capacidade));
+            }
             return cb.and(condicoes.toArray(Predicate[]::new));
         };
-        return PaginaResponse.de(repo.findAll(filtro, Paginacao.validar(pagina, "id", "nome", "capacidade")).map(mapper::paraResponse));
+        return PaginaResponse.de(repo.findAll(filtro,
+                Paginacao.validar(pagina, "id", "nome", "capacidade")).map(mapper::paraResponse));
     }
 
     @Transactional(readOnly = true)
@@ -70,11 +75,14 @@ public class SalaService {
     public void delete(Long id) {
         escrita.bloquear();
         Sala entidade = buscarEntidade(id);
-        if (sessoes.existsBySalaId(id)) throw new ConflitoException("Existem sessões vinculadas a este recurso.");
+        if (sessoes.existsBySalaId(id)) {
+            throw new ConflitoException("Existem sessões vinculadas a este recurso.");
+        }
         repo.delete(entidade);
     }
 
     public Sala buscarEntidade(Long id) {
-        return repo.findById(id).orElseThrow(() -> new RecursoNaoEncontradoException("Sala não encontrada: " + id));
+        return repo.findById(id)
+                .orElseThrow(() -> new RecursoNaoEncontradoException("Sala não encontrada: " + id));
     }
 }

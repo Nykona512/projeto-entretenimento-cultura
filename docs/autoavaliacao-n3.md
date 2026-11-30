@@ -61,3 +61,7 @@ Antes de entregar:
 - [ ] Ensaiar a apresentação dentro dos 15 minutos, com participação dos três integrantes; demonstrar C5 e C★.
 
 A última versão do código não foi alterada pela revisão documental. A aprovação final é responsabilidade da avaliação docente.
+
+### Revisão de robustez
+
+A revisão final acrescentou índices (V3), ajuste do log SQL e um [teste de carga e recuperação](testes-carga-n3.md). Os testes anteriores foram aprovados no ambiente da equipe; os resultados da nova versão e as métricas de carga ainda precisam ser coletados. Não há previsão de pontuação baseada em números de desempenho não medidos.

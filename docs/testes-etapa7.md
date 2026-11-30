@@ -14,7 +14,7 @@ Referência: [enunciado N3, seções 2, 3, 5–8](https://github.com/placidodani
 | Validação e retorno de erros | Anotações nos DTOs e `ApiExceptionHandler` | Etapas 3, 6 e 7 |
 | Consultas paginadas | `Pageable`, `PaginaResponse`, `Paginacao` | Etapas 3 e 7: inclusive tamanho máximo e desempate |
 | Filtros | Especificações JPA nos Services | Etapas 3 e 7: combinações e intervalos inválidos |
-| Banco real | PostgreSQL, Flyway V1 e V2, volume persistente | Etapa 7 verifica histórico e persistência opcional |
+| Banco real | PostgreSQL, Flyway V1, V2 e V3, volume persistente | Etapa 7 verifica histórico e persistência opcional |
 | Contrato automático | springdoc e Swagger UI | OpenAPI: 26 operações esperadas |
 | Configuração de desenvolvimento versionável | `application.properties`, variáveis no Compose | Conferir `git ls-files` após commit |
 | Instruções de execução e exemplos | README e contrato da API | README revisado na etapa 8 |

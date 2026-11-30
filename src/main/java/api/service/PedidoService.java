@@ -1,10 +1,19 @@
 package api.service;
 
-import api.dto.*;
+import api.dto.IngressoResponse;
+import api.dto.ItemIngressoRequest;
+import api.dto.PaginaResponse;
+import api.dto.PedidoRequest;
+import api.dto.PedidoResponse;
+import api.mapper.IngressoMapper;
+import api.mapper.PedidoMapper;
 import api.mensageria.Outbox;
-import api.mapper.*;
-import api.model.*;
-import api.repository.*;
+import api.model.Ingresso;
+import api.model.Pedido;
+import api.model.Sessao;
+import api.repository.IngressoRepository;
+import api.repository.PedidoRepository;
+import api.repository.SessaoRepository;
 import jakarta.persistence.criteria.Predicate;
 import jakarta.persistence.criteria.Root;
 import jakarta.persistence.criteria.Subquery;
@@ -18,8 +27,8 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.annotation.Isolation;
+import org.springframework.transaction.annotation.Transactional;
 
 /** Registra compras de até seis ingressos (R3), sempre em uma única sessão. */
 @Service
@@ -78,8 +87,12 @@ public class PedidoService {
                         cb.equal(i.get("sessao").get("id"), sessaoId));
                 condicoes.add(cb.exists(sub));
             }
-            if (dataDe != null) condicoes.add(cb.greaterThanOrEqualTo(root.<LocalDateTime>get("dataHora"), dataDe));
-            if (dataAte != null) condicoes.add(cb.lessThanOrEqualTo(root.<LocalDateTime>get("dataHora"), dataAte));
+            if (dataDe != null) {
+                condicoes.add(cb.greaterThanOrEqualTo(root.<LocalDateTime>get("dataHora"), dataDe));
+            }
+            if (dataAte != null) {
+                condicoes.add(cb.lessThanOrEqualTo(root.<LocalDateTime>get("dataHora"), dataAte));
+            }
             return cb.and(condicoes.toArray(Predicate[]::new));
         };
         Page<Pedido> resultado = pedidos.findAll(filtro, Paginacao.validar(pagina, "id", "dataHora", "valorTotal"));

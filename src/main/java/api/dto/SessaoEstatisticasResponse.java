@@ -16,5 +16,9 @@ public record SessaoEstatisticasResponse(
         BigDecimal receitaTotal,
         Instant atualizadoEm) {
 
-    public enum Estado { PENDENTE, DESATUALIZADA, ATUALIZADA }
+    public enum Estado {
+        PENDENTE,
+        DESATUALIZADA,
+        ATUALIZADA
+    }
 }

@@ -263,7 +263,7 @@ cd projeto-entretenimento-cultura
 docker compose up
 ```
 
-Se já tiver o repositório local, execute apenas `docker compose up` na raiz. A API é construída automaticamente quando necessário; PostgreSQL inicia com healthcheck, RabbitMQ inicializa em paralelo e o Flyway aplica V1 e V2 no startup da API. Aguarde a mensagem de inicialização do Spring Boot e confira o Swagger. O RabbitMQ pode levar mais algum tempo para ficar pronto, sem bloquear a API.
+Se já tiver o repositório local, execute apenas `docker compose up` na raiz. A API é construída automaticamente quando necessário; PostgreSQL inicia com healthcheck, RabbitMQ inicializa em paralelo e o Flyway aplica V1, V2 e V3 no startup da API. Aguarde a mensagem de inicialização do Spring Boot e confira o Swagger. O RabbitMQ pode levar mais algum tempo para ficar pronto, sem bloquear a API.
 
 | Serviço | Acesso no computador | Credenciais locais |
 |---|---|---|
@@ -296,6 +296,14 @@ python scripts/testar_etapa7.py --recriar
 ```
 
 No Windows, `py` pode substituir `python`. Requer Python 3.10+ e não usa bibliotecas externas. A suíte chama as etapas 3–6, confere as 26 operações, Flyway e casos de limite. `--recriar` acrescenta o teste de persistência após `down/up` sem remover volumes. Os testes desligam temporariamente serviços e criam registros de teste; execute somente em desenvolvimento, sem outros usuários/testes concorrentes. Não utilize `python -O`. Consulte o [roteiro de validação](docs/testes-etapa7.md), inclusive para ambiente limpo.
+
+Teste adicional de concorrência e recuperação da carta secreta (somente ambiente local):
+
+```bash
+python scripts/testar_carga_n3.py --requisicoes 100 --concorrencia 12 --relatorio carga-n3.json
+```
+
+Consulte [o roteiro de carga e robustez](docs/testes-carga-n3.md) para interpretar as métricas, testar a DLQ e registrar evidências. A revisão de desempenho acrescenta a V3 (índices) e desativa o log SQL por padrão; os resultados de carga ainda precisam ser medidos no ambiente da equipe.
 
 ## 9. Cartas-desafio
 
@@ -356,3 +364,5 @@ O grupo relatou aprovação dos testes executados da suíte integrada da Etapa 7
 | [Testes da etapa 6](docs/testes-etapa6.md) | Estatísticas e consistência eventual |
 | [Testes da etapa 7](docs/testes-etapa7.md) | Validação integrada e ambiente limpo |
 
+| [Carga e robustez da carta secreta](docs/testes-carga-n3.md) | Concorrência, falhas, recuperação, idempotência e métricas |
+| [Revisão final](docs/revisao-final-n3.md) | Auditoria de requisitos, alterações e limites da validação |
