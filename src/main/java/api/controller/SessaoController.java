@@ -2,6 +2,8 @@ package api.controller;
 
 import api.dto.*;
 import api.service.SessaoService;
+import api.service.SessaoEstatisticasService;
+import io.swagger.v3.oas.annotations.Operation;
 import java.time.LocalDateTime;
 import org.springframework.format.annotation.DateTimeFormat;
 import jakarta.validation.Valid;
@@ -17,8 +19,11 @@ import org.springframework.web.bind.annotation.*;
 public class SessaoController {
     private final SessaoService service;
 
-    public SessaoController(SessaoService service) {
+    private final SessaoEstatisticasService estatisticas;
+
+    public SessaoController(SessaoService service, SessaoEstatisticasService estatisticas) {
         this.service = service;
+        this.estatisticas = estatisticas;
     }
 
     @PostMapping
@@ -40,6 +45,13 @@ public class SessaoController {
     @GetMapping("/{id}")
     public SessaoResponse buscar(@PathVariable Long id) {
         return service.getOne(id);
+    }
+
+    @GetMapping("/{id}/estatisticas")
+    @Operation(summary = "Consultar estatísticas assíncronas da sessão",
+            description = "Retorna o último cálculo do consumer e seu estado: PENDENTE, DESATUALIZADA ou ATUALIZADA. Não consulta o RabbitMQ.")
+    public SessaoEstatisticasResponse consultarEstatisticas(@PathVariable Long id) {
+        return estatisticas.getOne(id);
     }
 
     @PutMapping("/{id}")

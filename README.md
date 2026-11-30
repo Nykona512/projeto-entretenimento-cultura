@@ -2,7 +2,7 @@
 
 API REST para gerenciar filmes, salas, sessões e compras de ingressos de cinema. O sistema permite organizar a programação e vender ingressos inteiros ou meia-entrada, aplicando regras de negócio no servidor.
 
-Projeto Final da disciplina de Backend (Engenharia de Software, SATC). **N3 em desenvolvimento: carta C5 — Arca, CRUD validado e infraestrutura da carta secreta, sobre a base da Etapa 1.**
+Projeto Final da disciplina de Backend (Engenharia de Software, SATC). **N3 em desenvolvimento: carta C5 — Arca, CRUD, carta secreta e consulta de estatísticas, sobre a base da Etapa 1.**
 
 ## Índice
 
@@ -127,6 +127,18 @@ Resposta, `201 Created` (exemplo, considerando o primeiro ID gerado):
 }
 ```
 
+### Estatísticas de sessão
+
+`GET /sessoes/{id}/estatisticas` retorna a última projeção gravada pelo consumer, com quantidades, receita, ocupação e instante da atualização. HTTP 200 para sessão existente; 404 para inexistente.
+
+| Status da projeção | Significado |
+|---|---|
+| `PENDENTE` | Ainda não existe projeção; valores numéricos e `atualizadoEm` são nulos. |
+| `DESATUALIZADA` | Existe projeção, mas ao menos um evento da sessão ainda não tem recibo de processamento. |
+| `ATUALIZADA` | Existe projeção e todos os eventos registrados para a sessão têm recibo. |
+
+O status é avaliado no snapshot da consulta ao PostgreSQL. Não é um indicador de saúde do RabbitMQ; uma projeção pode estar atualizada mesmo com o broker desligado, desde que não haja novos eventos. A consulta não recalcula as vendas nem autoriza compras. Veja o [contrato da API](docs/contrato-da-api.md#estatísticas-assíncronas-da-sessão) para um exemplo JSON.
+
 ### Erros
 
 Todo erro tratado pela API segue o mesmo formato. Este é o `400` devolvido quando a regra R3 é violada (exemplo ilustrativo):
@@ -146,7 +158,7 @@ Um campo inválido também devolve `400`, com a lista `campos` identificando o p
 
 ### Limitações e próximos passos
 
-A mensageria da carta secreta já registra eventos em Outbox, publica no RabbitMQ e recalcula uma projeção persistida de estatísticas. A rota pública de estatísticas será adicionada na etapa 6. Pagamentos reais, escolha de poltronas e autenticação estão fora do escopo. A escrita é serializada por um lock transacional do PostgreSQL para simplificar a garantia das regras de negócio; isso limita o paralelismo de escrita, mas não bloqueia as consultas comuns.
+A mensageria da carta secreta já registra eventos em Outbox, publica no RabbitMQ e recalcula uma projeção persistida de estatísticas. A rota pública `GET /sessoes/{id}/estatisticas` disponibiliza a projeção persistida com indicação explícita de seu estado. Pagamentos reais, escolha de poltronas e autenticação estão fora do escopo. A escrita é serializada por um lock transacional do PostgreSQL para simplificar a garantia das regras de negócio; isso limita o paralelismo de escrita, mas não bloqueia as consultas comuns.
 
 O contrato completo, com todas as rotas, os DTOs e exemplos, está em [docs/contrato-da-api.md](docs/contrato-da-api.md).
 
@@ -205,7 +217,7 @@ A configuração da C5 está implementada e o grupo confirmou o funcionamento da
 
 ## Carta secreta — Mensageiro Interestelar
 
-**Aplicação prática:** processamento assíncrono de eventos de compra, alteração e cancelamento para manter estatísticas de venda e ocupação de sessões. A etapa 5 implementa a publicação e o consumo reais; a consulta REST da projeção está reservada à etapa 6.
+**Aplicação prática:** processamento assíncrono de eventos de compra, alteração e cancelamento para manter estatísticas de venda e ocupação de sessões. A etapa 5 implementa a publicação e o consumo reais; a etapa 6 disponibiliza a consulta REST da projeção, sem depender da disponibilidade do RabbitMQ.
 
 A configuração `RabbitMqConfig` declara a exchange direta `cinema.eventos`, a fila durável `cinema.sessoes.estatisticas` e seu binding com a chave `sessao.estatisticas.atualizar`. Há também um destino durável de mensagens rejeitadas (`cinema.eventos.erros` → `cinema.sessoes.estatisticas.erros`). O `InicializadorRabbitMq` declara a topologia em segundo plano, verifica as filas periodicamente e tenta restabelecer a conexão em caso de falha. A API depende apenas do PostgreSQL para iniciar, não do RabbitMQ. O inicializador também inicia o listener em segundo plano. O producer usa publisher confirms e returns para marcar a publicação somente após ACK sem retorno.
 
@@ -218,7 +230,7 @@ A configuração `RabbitMqConfig` declara a exchange direta `cinema.eventos`, a 
 
 O banco continua sendo a fonte de verdade das regras de negócio. A projeção pode ficar desatualizada durante falhas do broker; ela nunca autoriza compras. Não há dependência obrigatória do RabbitMQ para receber requisições. A migration V2 inicializa eventos para sessões existentes e não altera a V1.
 
-Para validar, siga [docs/testes-etapa5.md](docs/testes-etapa5.md).
+Para validar, siga [docs/testes-etapa5.md](docs/testes-etapa5.md) e [docs/testes-etapa6.md](docs/testes-etapa6.md).
 
 ## Situação do projeto
 
@@ -226,9 +238,9 @@ Para validar, siga [docs/testes-etapa5.md](docs/testes-etapa5.md).
 |---|---|
 | Desenho | Definido: problema e três regras neste README, modelo de domínio e contrato da API na pasta `docs/`. |
 | Estrutura | Cinco entidades persistidas por `V1__criar_tabelas.sql`, com relacionamentos `@OneToMany` e `@ManyToOne`, Services, DTOs, Mappers e Controllers. |
-| API e regras | 25 operações REST implementadas, com CRUD, paginação, ordenação, filtros e validações de integridade. Os testes funcionais da etapa 3 passaram no ambiente do grupo; o grupo confirmou o funcionamento da etapa 4 em seus testes. A etapa 5 ainda requer validação em execução. |
+| API e regras | 26 operações REST implementadas (25 de CRUD e uma consulta de estatísticas), com CRUD, paginação, ordenação, filtros e validações de integridade. Os testes funcionais da etapa 3 passaram no ambiente do grupo; o grupo confirmou o funcionamento da etapa 4 em seus testes. O grupo confirmou o funcionamento da etapa 5 após corrigir a importação do listener. A etapa 6 ainda requer validação em execução. |
 
-**Pendências da N3:** validar a etapa 5, disponibilizar a rota REST de estatísticas, realizar testes finais e concluir documentação e apresentação.
+**Pendências da N3:** validar a etapa 6, realizar testes finais e concluir documentação e apresentação.
 
 ## Testes de regressão
 
@@ -245,3 +257,4 @@ Com a API em execução (`docker compose up --build`), execute `python scripts/t
 | [Testes da etapa 3](docs/testes-etapa3.md) | Roteiro de validação do CRUD e das regras |
 | [Testes da etapa 4](docs/testes-etapa4.md) | Topologia RabbitMQ, disponibilidade da API e recuperação do broker |
 | [Testes da etapa 5](docs/testes-etapa5.md) | Outbox, producer, consumer, indisponibilidade, reentrega e projeção |
+| [Testes da etapa 6](docs/testes-etapa6.md) | Consulta pública, estados da projeção e recuperação do broker |

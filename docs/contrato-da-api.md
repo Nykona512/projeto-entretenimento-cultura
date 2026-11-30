@@ -75,6 +75,35 @@ Exemplo: `GET /filmes?titulo=interestelar&page=0&size=5&sort=titulo,asc`
 
 **Mudança de contrato:** as listagens que antes retornavam um array agora retornam esse objeto; consumidores devem ler `content`. Consultas individuais e respostas de cadastro mantêm seus formatos.
 
+## Estatísticas assíncronas da sessão
+
+`GET /sessoes/{id}/estatisticas` (sem corpo de entrada) consulta a projeção persistida pelo consumer do RabbitMQ. Não é uma listagem paginada, não consulta o broker e não recalcula os ingressos diretamente. Resposta HTTP 200 com `SessaoEstatisticasResponse` para qualquer sessão existente, inclusive quando ainda não foi processada. ID inexistente retorna 404 (`ErroDTO`); ID não numérico retorna 400.
+
+Exemplo ilustrativo de resposta atualizada:
+
+```json
+{
+  "sessaoId": 1,
+  "status": "ATUALIZADA",
+  "capacidade": 100,
+  "ingressosVendidos": 65,
+  "ingressosInteira": 40,
+  "ingressosMeia": 25,
+  "ingressosDisponiveis": 35,
+  "percentualOcupacao": 65.00,
+  "receitaTotal": 1575.00,
+  "atualizadoEm": "2026-11-30T03:00:00Z"
+}
+```
+
+- `PENDENTE`: não existe projeção. Todos os campos exceto `sessaoId` e `status` são `null` (não representam zero).
+- `DESATUALIZADA`: existe projeção, mas ao menos um evento dessa sessão está sem recibo em `evento_processado`. Os números e a data são os do último processamento, não necessariamente os atuais.
+- `ATUALIZADA`: existe projeção e não há eventos sem recibo para a sessão no snapshot da consulta.
+
+O estado é conservador: mesmo se uma atualização já refletir outros eventos ainda sem recibo, a projeção permanece `DESATUALIZADA` até todos serem processados. Mensagens na DLQ também podem manter esse estado até intervenção. `atualizadoEm` é o instante da última projeção (ISO 8601 UTC). A disponibilidade é capacidade menos ingressos vendidos; o percentual é vendidos × 100 / capacidade, arredondado a duas casas com HALF_UP. A receita é a soma persistida dos ingressos atuais, não um relatório de pagamentos reais.
+
+A aplicação prática é processamento assíncrono de eventos, com consistência eventual e sem garantia de latência fixa. A rota é somente leitura: não publica eventos nem altera a projeção. Ela funciona com o broker indisponível se o PostgreSQL estiver acessível. Não use a projeção como autorização para vender ingressos; as regras do domínio continuam consultando os dados transacionais.
+
 ## Integridade nas alterações
 
 - R1: a cota de meia é a parte inteira de 40% da capacidade. A lotação total também é verificada.
