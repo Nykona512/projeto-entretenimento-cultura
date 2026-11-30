@@ -2,7 +2,7 @@
 
 API REST para gerenciar filmes, salas, sessões e compras de ingressos de cinema. O sistema permite organizar a programação e vender ingressos inteiros ou meia-entrada, aplicando regras de negócio no servidor.
 
-Projeto Final da disciplina de Backend (Engenharia de Software, SATC). **Etapa 1: arquitetura do backend.**
+Projeto Final da disciplina de Backend (Engenharia de Software, SATC). **N3 em desenvolvimento: carta C5 — Arca, sobre a base da Etapa 1.**
 
 ## Índice
 
@@ -13,6 +13,7 @@ Projeto Final da disciplina de Backend (Engenharia de Software, SATC). **Etapa 1
 - [Entidades](#entidades)
 - [Rotas](#rotas)
 - [Como executar](#como-executar)
+- [Carta C5 — Arca](#carta-c5--arca)
 - [Situação do projeto](#situação-do-projeto)
 - [Documentação](#documentação)
 
@@ -53,7 +54,8 @@ Cinemas precisam organizar seus filmes, salas, horários de exibição e vendas 
 |---|---|
 | Linguagem | Java 21 |
 | Framework | Spring Boot 3.5.16 (Web, Validation, Data JPA) |
-| Banco de dados | PostgreSQL em Docker |
+| Banco de dados | PostgreSQL 16 em Docker |
+| Infraestrutura | Docker multi-stage e Docker Compose |
 | Migrations | Flyway |
 | Documentação da API | springdoc-openapi (Swagger UI) |
 
@@ -150,26 +152,55 @@ O contrato completo, com todas as rotas e os DTOs, está em [docs/contrato-da-ap
 
 ## Como executar
 
-Pré-requisitos: JDK 21, Docker Desktop aberto e Git.
+### Execução completa com Docker (recomendada)
+
+Pré-requisitos: Docker com Compose v2 (por exemplo, Docker Desktop aberto), acesso à internet para a primeira build e Git para clonar o repositório. Não é necessário instalar Java ou Maven no computador para este modo.
 
 ```bash
 git clone https://github.com/Nykona512/projeto-entretenimento-cultura.git
 cd projeto-entretenimento-cultura
-
-docker compose up -d          # sobe o PostgreSQL na porta 5437
-./mvnw spring-boot:run        # Windows: .\mvnw.cmd spring-boot:run
+docker compose up
 ```
 
-Com a API no ar:
+O Compose constrói a imagem da API quando necessário, inicia o PostgreSQL e aguarda seu healthcheck. A API se conecta a `postgres:5432` na rede interna, e o Flyway aplica as migrations automaticamente. Aguarde o log `Started Application` antes de acessar as rotas. Após alterações no código ou Dockerfile, execute `docker compose up --build` para reconstruir a imagem.
 
 | Endereço | O que é |
 |---|---|
 | <http://localhost:8080/swagger-ui.html> | Swagger UI: rotas com **Try it out** para enviar requisições |
 | <http://localhost:8080/v3/api-docs> | Contrato OpenAPI em JSON |
 
-Para testar as rotas, use o Swagger UI ou o **Postman**. No Postman, importe todas as rotas de uma vez: **Import** → **Link** → `http://localhost:8080/v3/api-docs`.
+Para testar as rotas, use o Swagger UI ou o **Postman**. No Postman: **Import** → **Link** → `http://localhost:8080/v3/api-docs`.
 
-Para parar: `Ctrl+C` na API e `docker compose stop` no banco. Para apagar o banco e rodar as migrations do zero: `docker compose down -v` e suba de novo. **Esse último comando apaga os dados armazenados no volume do banco.**
+Comandos úteis (em outro terminal na raiz do projeto):
+
+```bash
+docker compose config       # valida a configuração do Compose
+docker compose ps           # verifica o estado dos containers
+docker compose logs -f api  # acompanha os logs da API
+docker compose down         # para e remove containers; preserva o volume do banco
+```
+
+**Atenção:** `docker compose down -v` apaga os dados armazenados no volume do PostgreSQL. Não use esse comando apenas para reiniciar o sistema.
+
+### Execução da API pelo Maven (alternativa para desenvolvimento)
+
+Requer JDK 21 no computador. Se a API em Docker estiver em execução, pare-a primeiro para liberar a porta 8080.
+
+```bash
+docker compose stop api
+docker compose up -d postgres
+./mvnw spring-boot:run
+```
+
+No Windows, use `.\mvnw.cmd spring-boot:run` no lugar do último comando. O `application.properties` mantém a conexão padrão `localhost:5437`, publicada pelo Compose. Os dois modos usam o mesmo banco e volume. Para voltar ao modo Docker, encerre a execução pelo Maven antes de iniciar os containers.
+
+## Carta C5 — Arca
+
+O `Dockerfile` utiliza duas etapas: Maven 3.9.12 com JDK 21 gera o JAR executável, e Eclipse Temurin JRE 21 executa o JAR sem ferramentas de compilação e sem privilégios de root. O Compose reúne os serviços `api` e `postgres`, com healthcheck do banco, rede interna e volume persistente. As variáveis `SPRING_DATASOURCE_*` sobrescrevem as propriedades locais do Spring Boot quando a API roda no container.
+
+As portas 8080 (API) e 5437 (PostgreSQL) são publicadas apenas na interface local, pois o ambiente é de desenvolvimento. As credenciais `projeto` são locais, não de produção.
+
+A configuração da carta está implementada; a confirmação de build, inicialização e testes funcionais com Docker ainda deve ser feita. A carta secreta e os demais requisitos da N3 serão implementados nas próximas etapas.
 
 ## Situação do projeto
 
@@ -179,7 +210,7 @@ Para parar: `Ctrl+C` na API e `docker compose stop` no banco. Para apagar o banc
 | Estrutura | Cinco entidades persistidas por `V1__criar_tabelas.sql`, com Models, Repositories, DTOs e Services. Há cinco Controllers; a emissão de ingressos é feita pela criação de pedidos, e `IngressoController` oferece consultas. |
 | API e regras | Treze rotas implementadas. R1, R2 e R3 foram verificadas em testes manuais pelo Swagger, incluindo casos de sucesso e rejeição. |
 
-**Ainda não funciona:** não há rota planejada pendente dentro do escopo atual. Pagamentos, escolha de poltronas e autenticação não foram implementados por estarem fora do escopo.
+**Pendências da N3:** validação da execução via Docker, CRUD completo, relacionamentos exigidos, paginação, filtros e carta secreta (RabbitMQ e processamento assíncrono). Pagamentos, escolha de poltronas e autenticação permanecem fora do escopo.
 
 ## Documentação
 
@@ -188,3 +219,4 @@ Para parar: `Ctrl+C` na API e `docker compose stop` no banco. Para apagar o banc
 | [Modelo de domínio](docs/modelo-de-dominio.md) | Entidades, relacionamentos, diagrama das tabelas, migrations |
 | [Contrato da API](docs/contrato-da-api.md) | Todas as rotas, os DTOs, exemplos de JSON e erros |
 | [Autoavaliação](docs/autoavaliacao.md) | Critérios de revisão do código para o grupo preencher e conferir |
+| [Plano da Carta](docs/plano-da-carta.md) | Planejamento da C5 e da carta secreta |

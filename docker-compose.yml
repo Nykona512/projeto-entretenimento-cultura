@@ -22,7 +22,7 @@ services:
     # Publica a porta interna do banco no computador host.
     ports:
       # Usa 5437 no host para não conflitar com os bancos das Aulas 08 e 09 (5433 a 5436).
-      - "5437:5432"
+      - "127.0.0.1:5437:5432"
     # Guarda os dados fora do ciclo de vida do container.
     volumes:
       # Monta o volume nomeado no diretório padrão de dados do PostgreSQL.
@@ -30,13 +30,32 @@ services:
     # Verifica se o PostgreSQL está pronto para receber conexões.
     healthcheck:
       # Executa o comando oficial de verificação do PostgreSQL.
-      test: ["CMD-SHELL", "pg_isready -U projeto -d projeto"]
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U projeto -d projeto"]
       # Aguarda cinco segundos entre verificações.
       interval: 5s
       # Interrompe uma verificação que demorar mais que cinco segundos.
       timeout: 5s
-      # Tenta cinco vezes antes de marcar o serviço como unhealthy.
-      retries: 5
+      # Dá tempo para a primeira inicialização do banco e suas verificações.
+      start_period: 20s
+      retries: 12
+
+  # API Spring Boot: o Compose constrói a imagem a partir do Dockerfile.
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    environment:
+      # Entre containers, usa o nome do serviço e a porta interna do PostgreSQL.
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/projeto
+      SPRING_DATASOURCE_USERNAME: projeto
+      SPRING_DATASOURCE_PASSWORD: projeto
+    ports:
+      # API e Swagger disponíveis na máquina local.
+      - "127.0.0.1:8080:8080"
+    depends_on:
+      # Aguarda o banco aceitar conexões antes de iniciar a API/Flyway.
+      postgres:
+        condition: service_healthy
 
 # Declara os volumes nomeados usados pelos serviços.
 volumes:

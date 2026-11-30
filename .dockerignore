@@ -1,0 +1,14 @@
+# O contexto de build contém apenas o que é necessário para compilar a API.
+.git
+.github
+.idea
+.vscode
+**/target
+**/build
+*.iml
+.env
+.env.*
+*.log
+*.zip
+docs
+README.md

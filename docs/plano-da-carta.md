@@ -38,7 +38,7 @@ As regras R1 (cota de 40% de meias e preço de 50% da inteira), R2 (ausência de
 
 ## 4. Dependências e infraestrutura
 
-Para a C5, não será necessária uma nova dependência Maven: serão utilizados o Maven Wrapper, o plugin Spring Boot existente e imagens Docker compatíveis com Java 21 e PostgreSQL 16.
+Para a C5, não será necessária uma nova dependência Maven: serão utilizados o Maven 3.9.12 (mesma versão do Maven Wrapper) na imagem de build, o plugin Spring Boot existente e imagens Docker compatíveis com Java 21 e PostgreSQL 16. O Maven Wrapper permanece disponível para execução local.
 
 Para a carta secreta, será adicionada ao `pom.xml` a dependência abaixo, com versão gerenciada pelo Spring Boot:
 
@@ -67,3 +67,5 @@ Também serão utilizados o agendamento do Spring para publicação periódica e
 - [ ] Reiniciar o RabbitMQ e verificar o envio dos eventos pendentes e a atualização correta das estatísticas, inclusive em caso de reentrega.
 - [ ] Verificar o CRUD, os relacionamentos JPA, a paginação, a ordenação, os filtros e as regras R1, R2 e R3.
 - [ ] Atualizar o README, o contrato da API e o modelo de domínio conforme a implementação final.
+
+**Referência:** [Enunciado do Projeto Final (N3)](https://github.com/placidodaniel/backend-aulas-satc/blob/main/Projeto%20Final/projeto-final.md).
