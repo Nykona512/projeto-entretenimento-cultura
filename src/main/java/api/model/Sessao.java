@@ -1,6 +1,8 @@
 package api.model;
 
 import jakarta.persistence.*;
+import java.util.ArrayList;
+import java.util.List;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
@@ -21,6 +23,10 @@ public class Sessao {
     public LocalDateTime inicio;
     @Column(name = "preco_inteira", nullable = false, precision = 10, scale = 2)
     public BigDecimal precoInteira;
+    // Lado inverso do relacionamento; a FK continua na entidade filha.
+    @OneToMany(mappedBy = "sessao")
+    public List<Ingresso> ingressos = new ArrayList<>();
+
     public Sessao() {
     }
 

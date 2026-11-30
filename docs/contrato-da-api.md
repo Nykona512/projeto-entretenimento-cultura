@@ -1,75 +1,103 @@
-# Contrato da API
+# Contrato da API — N3
 
-Base: `http://localhost:8080`. Requisições/respostas JSON. Datas de sessão em `yyyy-MM-ddTHH:mm:ss`. Documentação Swagger `/swagger-ui.html`.
+Base: `http://localhost:8080`. Requisições/respostas JSON. Datas em ISO 8601 local (`yyyy-MM-ddTHH:mm:ss`). Swagger: `/swagger-ui.html`.
 
-| Método | Rota | Entrada | Saída em sucesso | Erros |
-|---|---|---|---|---|
-| POST | /filmes | `FilmeRequest` | `FilmeResponse` (201) | 400 |
-| GET | /filmes | — | Lista de `FilmeResponse` (200) | — |
-| GET | /filmes/{id} | — | `FilmeResponse` (200) | 404 |
-| POST | /salas | `SalaRequest` | `SalaResponse` (201) | 400 |
-| GET | /salas | — | Lista de `SalaResponse` (200) | — |
-| GET | /salas/{id} | — | `SalaResponse` (200) | 404 |
-| POST | /sessoes | `SessaoRequest` | `SessaoResponse` (201) | 400 (R2), 404 |
-| GET | /sessoes | — | Lista de `SessaoResponse` (200) | — |
-| GET | /sessoes/{id} | — | `SessaoResponse` (200) | 404 |
-| POST | /pedidos | `PedidoRequest` | `PedidoResponse` (201) | 400 (R1, R3, disponibilidade), 404 |
-| GET | /pedidos/{id} | — | `PedidoResponse` (200) | 404 |
-| GET | /ingressos | — | Lista de `IngressoResponse` (200) | — |
-| GET | /ingressos/{id} | — | `IngressoResponse` (200) | 404 |
+## Rotas
 
-## DTOs de entrada
+Todas as cinco entidades têm CRUD. Cada linha abaixo representa cinco rotas REST; `/{id}` é anexado ao caminho indicado.
 
-- `FilmeRequest`: `titulo` (não vazio), `duracaoMinutos` (inteiro >= 1).
-- `SalaRequest`: `nome` (não vazio), `capacidade` (inteiro >= 1).
-- `SessaoRequest`: `filmeId`, `salaId`, `inicio`, `precoInteira` (> 0).
-- `PedidoRequest`: `sessaoId`, `ingressos` (lista não vazia de objetos `{"tipo":"INTEIRA"}` ou `{"tipo":"MEIA"}`). O servidor valida máximo de 6.
+| Recurso | POST (201) | GET (200) | GET /{id} (200) | PUT /{id} (200) | DELETE /{id} (204) |
+|---|---|---|---|---|---|
+| `/filmes` | `FilmeRequest` | Página de `FilmeResponse` | `FilmeResponse` | `FilmeRequest` → `FilmeResponse` | Sem corpo |
+| `/salas` | `SalaRequest` | Página de `SalaResponse` | `SalaResponse` | `SalaRequest` → `SalaResponse` | Sem corpo |
+| `/sessoes` | `SessaoRequest` | Página de `SessaoResponse` | `SessaoResponse` | `SessaoRequest` → `SessaoResponse` | Sem corpo |
+| `/pedidos` | `PedidoRequest` | Página de `PedidoResponse` | `PedidoResponse` | `PedidoRequest` → `PedidoResponse` | Sem corpo |
+| `/ingressos` | `IngressoRequest` | Página de `IngressoResponse` | `IngressoResponse` | `ItemIngressoRequest` → `IngressoResponse` | Sem corpo |
 
-O cliente **não envia** preço do ingresso nem total do pedido. Ambos são calculados no Service.
+POST devolve o DTO de resposta correspondente. Nenhuma rota retorna entidades JPA.
 
-## Exemplo de venda
+## DTOs e exemplos de entrada (POST e PUT)
 
-`POST /pedidos`
-```json
-{"sessaoId":1,"ingressos":[{"tipo":"INTEIRA"},{"tipo":"MEIA"}]}
-```
+- Filme: `titulo` (não vazio, até 255 caracteres), `duracaoMinutos` (inteiro positivo).
+  `{"titulo":"Interestelar","duracaoMinutos":169}`
+- Sala: `nome` (não vazio, até 255 caracteres), `capacidade` (inteiro positivo).
+  `{"nome":"Sala 1","capacidade":100}`
+- Sessão: `filmeId`, `salaId` positivos, `inicio`, `precoInteira` (mínimo 0,01, até 8 dígitos inteiros e 2 decimais).
+  `{"filmeId":1,"salaId":1,"inicio":"2027-12-10T14:00:00","precoInteira":30.00}`
+- Pedido: `sessaoId`, `ingressos` (lista de 1 a 6 itens com `tipo` igual a `INTEIRA` ou `MEIA`).
+  `{"sessaoId":1,"ingressos":[{"tipo":"INTEIRA"},{"tipo":"MEIA"}]}`
+- Ingresso (POST): `pedidoId`, `tipo`. Adiciona a um pedido já existente, na mesma sessão.
+  `{"pedidoId":1,"tipo":"INTEIRA"}`
+- Ingresso (PUT): `tipo`. Não permite mudar o pedido ou a sessão individualmente.
+  `{"tipo":"MEIA"}`
 
-`201 Created` (quando a inteira custa 30 reais)
+IDs e datas dos exemplos são ilustrativos: use IDs reais e sessões futuras para compras. O cliente não informa valor de ingresso ou total do pedido; ambos são calculados pelo Service.
+
+## DTOs de saída — exemplos
+
+- Filme: `{"id":1,"titulo":"Interestelar","duracaoMinutos":169}`
+- Sala: `{"id":1,"nome":"Sala 1","capacidade":100}`
+- Sessão: `{"id":1,"filmeId":1,"salaId":1,"inicio":"2027-12-10T14:00:00","precoInteira":30.00}`
+- Ingresso: `{"id":1,"sessaoId":1,"pedidoId":1,"tipo":"INTEIRA","valor":30.00}`
+- Pedido (quando a inteira custa 30 reais):
+
 ```json
 {"id":1,"valorTotal":45.00,"ingressos":[{"id":1,"sessaoId":1,"pedidoId":1,"tipo":"INTEIRA","valor":30.00},{"id":2,"sessaoId":1,"pedidoId":1,"tipo":"MEIA","valor":15.00}]}
 ```
 
-Em caso de erro, o `ApiExceptionHandler` do template devolve `ErroDTO` com `status`, `erro`, `mensagem`, `caminho`, `timestamp` e `campos`.
+## Paginação, ordenação e filtros
 
-## DTOs de saída
+Todos os GET de coleção aceitam `page` (começa em 0), `size` (padrão 20, máximo 200) e `sort=campo,asc` ou `sort=campo,desc`. O padrão é ID crescente; o ID também desempata ordenações. Pode-se repetir `sort` para ordenar por vários campos. Campos de ordenação fora da lista abaixo retornam 400.
 
-- `FilmeResponse`: `id`, `titulo`, `duracaoMinutos`.
-- `SalaResponse`: `id`, `nome`, `capacidade`.
-- `SessaoResponse`: `id`, `filmeId`, `salaId`, `inicio`, `precoInteira`.
-- `PedidoResponse`: `id`, `valorTotal`, lista de `IngressoResponse`.
-- `IngressoResponse`: `id`, `sessaoId`, `pedidoId`, `tipo`, `valor`.
+| Rota | Filtros opcionais combináveis (AND) | Campos de ordenação |
+|---|---|---|
+| `/filmes` | `titulo` (contém, sem distinguir maiúsculas/minúsculas), `duracaoMinutos` (exato) | `id`, `titulo`, `duracaoMinutos` |
+| `/salas` | `nome` (contém, sem distinguir maiúsculas/minúsculas), `capacidade` (exato) | `id`, `nome`, `capacidade` |
+| `/sessoes` | `filmeId`, `salaId`, `inicioDe`, `inicioAte` | `id`, `inicio`, `precoInteira` |
+| `/pedidos` | `sessaoId`, `dataDe`, `dataAte` (data da compra) | `id`, `dataHora`, `valorTotal` |
+| `/ingressos` | `sessaoId`, `pedidoId`, `tipo` | `id`, `tipo`, `valor` |
 
-As classes em `api.mapper` constroem os DTOs sem retornar entidades JPA diretamente.
-A emissão de ingresso ocorre em `POST /pedidos`; em `/ingressos` há apenas consultas.
+Os limites de data são inclusivos; o inicial não pode ser posterior ao final. Filtros sem correspondência retornam página vazia (200). O Spring ajusta a paginação conforme seus limites configurados.
 
-## Exemplos adicionais
+Exemplo: `GET /filmes?titulo=interestelar&page=0&size=5&sort=titulo,asc`
 
-`POST /filmes`
 ```json
-{"titulo":"Interestelar","duracaoMinutos":169}
-```
-Resposta `201`:
-```json
-{"id":1,"titulo":"Interestelar","duracaoMinutos":169}
-```
-
-`POST /sessoes`
-```json
-{"filmeId":1,"salaId":1,"inicio":"2026-12-10T14:00:00","precoInteira":30.00}
-```
-Resposta `201`:
-```json
-{"id":1,"filmeId":1,"salaId":1,"inicio":"2026-12-10T14:00:00","precoInteira":30.00}
+{
+  "content": [{"id":1,"titulo":"Interestelar","duracaoMinutos":169}],
+  "number": 0,
+  "size": 5,
+  "totalElements": 1,
+  "totalPages": 1,
+  "first": true,
+  "last": true
+}
 ```
 
-Buscas com ID inexistente retornam `404`. Violações R1, R2 e R3 retornam `400` com mensagem explicativa.
+**Mudança de contrato:** as listagens que antes retornavam um array agora retornam esse objeto; consumidores devem ler `content`. Consultas individuais e respostas de cadastro mantêm seus formatos.
+
+## Integridade nas alterações
+
+- R1: a cota de meia é a parte inteira de 40% da capacidade. A lotação total também é verificada.
+- R2: não pode haver sobreposição na mesma sala, considerando a duração do filme e os 20 minutos de intervalo. A edição ignora a própria sessão.
+- R3: cada pedido permanece com 1 a 6 ingressos da mesma sessão.
+- Filme: título pode mudar; duração e exclusão são bloqueadas se houver sessões vinculadas.
+- Sala: nome pode mudar; capacidade e exclusão são bloqueadas se houver sessões vinculadas.
+- Sessão: alterações efetivas e exclusão são bloqueadas se houver ingressos emitidos.
+- Pedido: PUT substitui os ingressos (novos IDs) de forma atômica, preservando ID e data do pedido. DELETE cancela todos os ingressos e depois o pedido. Ambos só podem mexer em compras de sessões ainda não iniciadas; o novo destino também precisa ser futuro.
+- Ingresso: POST adiciona ao pedido existente, PUT altera seu tipo (recalculando o valor), DELETE remove um item, desde que não seja o último. Para cancelar o último, exclua o pedido. Alterações só são aceitas antes do início da sessão.
+- O total é recalculado a partir dos ingressos persistidos. Se uma alteração falhar, toda a transação é revertida.
+- As escritas passam por um lock transacional do PostgreSQL (`EscritaCinema`) para impedir condições de corrida entre vendas, alterações e exclusões; a leitura não adquire esse lock. É uma escolha conservadora para o porte do projeto, com menor paralelismo de escrita.
+
+## Erros HTTP
+
+- `400`: validação de DTO, JSON/parâmetro inválido, R1/R2/R3, lotação, sessão já iniciada, intervalo de filtro ou ordenação inválida.
+- `404`: recurso ou referência inexistente (ID).
+- `409`: alterações/exclusões incompatíveis com vínculos existentes, remoção do último ingresso diretamente ou violação de integridade.
+
+Exemplo ilustrativo (`DELETE /filmes/1` com sessões vinculadas):
+
+```json
+{"status":409,"erro":"Conflict","mensagem":"Existem sessões vinculadas a este recurso.","caminho":"/filmes/1","timestamp":"2026-11-29T22:00:00","campos":[]}
+```
+
+O `ApiExceptionHandler` continua usando `ErroDTO` (`status`, `erro`, `mensagem`, `caminho`, `timestamp`, `campos`).

@@ -30,6 +30,9 @@ import api.dto.ErroDTO;
 import api.service.RecursoNaoEncontradoException;
 // Importa a exceção das regras de negócio violadas.
 import api.service.RegraDeNegocioException;
+import api.service.ConflitoException;
+import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 // Trata exceções de qualquer controller da API, num único lugar.
 //
 // Toda resposta de erro sai como ErroDTO (Aula 09, Exercício 5): esta classe
@@ -77,6 +80,22 @@ public class ApiExceptionHandler {
         // e.getMessage() traria detalhes internos do Jackson -- não vai para o cliente.
         return responder(HttpStatus.BAD_REQUEST, "Corpo da requisição inválido: confira o JSON e o formato das datas (yyyy-MM-dd)", request, List.of());
     }
+    // 409: recursos vinculados não podem ser apagados ou alterados de forma inconsistente.
+    @ExceptionHandler(ConflitoException.class)
+    public ResponseEntity<ErroDTO> tratarConflito(ConflitoException e, HttpServletRequest request) {
+        return responder(HttpStatus.CONFLICT, e.getMessage(), request, List.of());
+    }
+
+    @ExceptionHandler(DataIntegrityViolationException.class)
+    public ResponseEntity<ErroDTO> tratarIntegridade(DataIntegrityViolationException e, HttpServletRequest request) {
+        return responder(HttpStatus.CONFLICT, "A operação viola uma restrição de integridade do banco.", request, List.of());
+    }
+
+    @ExceptionHandler(MethodArgumentTypeMismatchException.class)
+    public ResponseEntity<ErroDTO> tratarParametro(MethodArgumentTypeMismatchException e, HttpServletRequest request) {
+        return responder(HttpStatus.BAD_REQUEST, "Parâmetro inválido: " + e.getName(), request, List.of());
+    }
+
     // Monta o ErroDTO e a resposta HTTP -- um lugar só, igual a um mapper.
     private ResponseEntity<ErroDTO> responder(HttpStatus status, String mensagem, HttpServletRequest request, List<CampoErroDTO> campos) {
         // getReasonPhrase(): "Not Found", "Bad Request"... O timestamp é cortado

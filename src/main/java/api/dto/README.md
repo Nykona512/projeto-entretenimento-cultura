@@ -2,7 +2,7 @@
 
 Um DTO descreve o formato do JSON de uma rota. É o que o cliente da API enxerga; a entidade fica escondida atrás dele.
 
-**Nesta etapa:** crie o DTO de entrada e o de saída de todas as entidades, com os campos e as validações de `docs/contrato-da-api.md`.
+**Na N3:** DTOs de entrada validam os dados; `PaginaResponse<T>` organiza as listagens e `IngressoRequest` permite adicionar um ingresso a um pedido existente.
 
 | DTO | Para que serve | Exemplo |
 |---|---|---|
@@ -11,7 +11,7 @@ Um DTO descreve o formato do JSON de uma rota. É o que o cliente da API enxerga
 
 - Use `record`.
 - Nada de anotação de JPA aqui, e nenhuma entidade como campo de um DTO.
-- Relacionamento entra como id (`"leitorId": 1`) e sai como objeto (`"leitor": {...}`).
+- Relacionamento entra como id (`"leitorId": 1`) e sai como ID ou DTO aninhado, conforme o contrato.
 
 **Já vem pronto:** `ErroDTO` e `CampoErroDTO`, o formato único de erro.
 

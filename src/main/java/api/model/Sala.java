@@ -1,6 +1,8 @@
 package api.model;
 
 import jakarta.persistence.*;
+import java.util.ArrayList;
+import java.util.List;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
@@ -15,6 +17,10 @@ public class Sala {
     public String nome;
     @Column(nullable = false)
     public Integer capacidade;
+    // Lado inverso do relacionamento; a FK continua na entidade filha.
+    @OneToMany(mappedBy = "sala")
+    public List<Sessao> sessoes = new ArrayList<>();
+
     public Sala() {
     }
 

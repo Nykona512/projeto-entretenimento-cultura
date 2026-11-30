@@ -2,7 +2,7 @@
 
 É aqui que o sistema decide o que pode e o que não pode acontecer. O Service recebe o pedido do Controller, aplica as regras de negócio e usa o Repository para ler e gravar.
 
-**Nesta etapa:** crie um Service para cada entidade. Precisam ter métodos o da API simples (criar, listar e buscar por id) e os que aplicam as regras de negócio: **as regras precisam estar implementadas aqui**. Quando uma regra é violada, lance `RegraDeNegocioException`, e o cliente recebe `400` com a mensagem da regra.
+**Na N3:** cada Service implementa `create`, `getAll`, `getOne`, `update` e `delete`. As escritas são transacionais e passam por `EscritaCinema`. Violações de regras retornam 400; conflitos de vínculos retornam 409.
 
 | Faz | Não faz |
 |---|---|

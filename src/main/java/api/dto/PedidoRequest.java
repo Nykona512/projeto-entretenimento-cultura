@@ -5,6 +5,6 @@ import jakarta.validation.constraints.*;
 import java.util.List;
 
 /** Componente do sistema de ingressos de cinema. */
-public record PedidoRequest(@NotNull Long sessaoId, @NotEmpty List<@NotNull
+public record PedidoRequest(@NotNull @Positive Long sessaoId, @NotEmpty List<@NotNull
 @Valid ItemIngressoRequest> ingressos) {
 }

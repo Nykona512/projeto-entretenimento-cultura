@@ -30,3 +30,12 @@ As chaves primárias são geradas automaticamente; as FKs são obrigatórias. As
 
 A migration `V1__criar_tabelas.sql` define as cinco tabelas e as chaves estrangeiras.
 O acesso a entidades acontece pelos Repositories, enquanto os Controllers utilizam DTOs.
+
+## Relacionamentos JPA na N3
+
+- `Filme.sessoes` ↔ `Sessao.filme`
+- `Sala.sessoes` ↔ `Sessao.sala`
+- `Sessao.ingressos` ↔ `Ingresso.sessao`
+- `Pedido.ingressos` ↔ `Ingresso.pedido`
+
+As coleções `@OneToMany(mappedBy = "...")` são o lado inverso; as FKs continuam nos `@ManyToOne` existentes. Não há cascade de exclusão: o Service controla os vínculos explicitamente. A migration V1 permanece intacta e nenhuma tabela adicional é necessária para esta etapa.

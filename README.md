@@ -2,7 +2,7 @@
 
 API REST para gerenciar filmes, salas, sessões e compras de ingressos de cinema. O sistema permite organizar a programação e vender ingressos inteiros ou meia-entrada, aplicando regras de negócio no servidor.
 
-Projeto Final da disciplina de Backend (Engenharia de Software, SATC). **N3 em desenvolvimento: carta C5 — Arca, sobre a base da Etapa 1.**
+Projeto Final da disciplina de Backend (Engenharia de Software, SATC). **N3 em desenvolvimento: carta C5 — Arca e adequação do CRUD, sobre a base da Etapa 1.**
 
 ## Índice
 
@@ -42,9 +42,9 @@ Cinemas precisam organizar seus filmes, salas, horários de exibição e vendas 
 
 | # | Regra | Onde está no código | Rota que usa |
 |---|---|---|---|
-| R1 | No máximo 40% da capacidade de ingressos de uma sessão podem ser vendidos como meia-entrada. O servidor calcula o valor da meia como 50% do preço da inteira, sem receber o preço do cliente. | `IngressoService.criar()` (chamado por `PedidoService`) | `POST /pedidos` |
-| R2 | Sessões da mesma sala não podem ter horários sobrepostos; o intervalo ocupado considera o início, a duração do filme e 20 minutos adicionais de limpeza. | `SessaoService.criar()` | `POST /sessoes` |
-| R3 | Cada pedido pode conter no máximo 6 ingressos. | `PedidoService.criar()` | `POST /pedidos` |
+| R1 | No máximo 40% da capacidade de ingressos de uma sessão podem ser vendidos como meia-entrada. O servidor calcula o valor da meia como 50% do preço da inteira, sem receber o preço do cliente. | `IngressoService.emitir()`, `validarCotaMeia()`, `update()` | `POST/PUT /pedidos`, `POST/PUT /ingressos` (PUT por ID) |
+| R2 | Sessões da mesma sala não podem ter horários sobrepostos; o intervalo ocupado considera o início, a duração do filme e 20 minutos adicionais de limpeza. | `SessaoService.validarHorario()` | `POST /sessoes`, `PUT /sessoes/{id}` |
+| R3 | Cada pedido pode conter no máximo 6 ingressos. | `IngressoService.validarQuantidade()` (usado também por `PedidoService`) | `POST /pedidos`, `PUT /pedidos/{id}`, `POST /ingressos` |
 
 **Fora do escopo:** pagamentos reais, reserva de poltronas numeradas, autenticação de usuários, integração com sistemas externos de bilheteria e emissão de notas fiscais. A comprovação de elegibilidade legal à meia-entrada não é automatizada nesta etapa.
 
@@ -71,7 +71,7 @@ A API é organizada em camadas. Uma requisição entra pelo Controller, passa pe
 | Sala | `V1__criar_tabelas.sql`, pronta | `Sala`, pronta | `SalaRepository`, pronto | `SalaRequest`, `SalaResponse`, prontos | `SalaMapper`, implementado | `SalaService`, implementado | `SalaController`, implementado |
 | Sessao | `V1__criar_tabelas.sql`, pronta | `Sessao`, pronta | `SessaoRepository`, pronto | `SessaoRequest`, `SessaoResponse`, prontos | `SessaoMapper`, implementado | `SessaoService`, implementado | `SessaoController`, implementado |
 | Pedido | `V1__criar_tabelas.sql`, pronta | `Pedido`, pronto | `PedidoRepository`, pronto | `PedidoRequest`, `PedidoResponse`, prontos | `PedidoMapper`, implementado | `PedidoService`, implementado | `PedidoController`, implementado |
-| Ingresso | `V1__criar_tabelas.sql`, pronta | `Ingresso`, pronto | `IngressoRepository`, pronto | `ItemIngressoRequest`, `IngressoResponse`, prontos | `IngressoMapper`, implementado | `IngressoService`, implementado | `IngressoController` para consultas; criação por `PedidoController` |
+| Ingresso | `V1__criar_tabelas.sql`, pronta | `Ingresso`, pronto | `IngressoRepository`, pronto | `IngressoRequest`, `ItemIngressoRequest`, `IngressoResponse`, prontos | `IngressoMapper`, implementado | `IngressoService`, implementado | `IngressoController`, CRUD implementado |
 
 ## Entidades
 
@@ -87,23 +87,21 @@ Atributos, tipos e o diagrama das tabelas estão em [docs/modelo-de-dominio.md](
 
 ## Rotas
 
-### As que já funcionam
+### CRUD e consultas paginadas
 
-| Verbo | Caminho | O que faz | Regra | Sucesso | Erros |
-|---|---|---|---|---|---|
-| `POST` | `/filmes` | Cadastra um filme | Nenhuma | `201` | `400` |
-| `GET` | `/filmes` | Lista filmes | Nenhuma | `200` | — |
-| `GET` | `/filmes/{id}` | Busca filme por ID | Nenhuma | `200` | `404` |
-| `POST` | `/salas` | Cadastra uma sala | Nenhuma | `201` | `400` |
-| `GET` | `/salas` | Lista salas | Nenhuma | `200` | — |
-| `GET` | `/salas/{id}` | Busca sala por ID | Nenhuma | `200` | `404` |
-| `POST` | `/sessoes` | Cadastra sessão e verifica conflito de horário | R2 | `201` | `400`, `404` |
-| `GET` | `/sessoes` | Lista sessões | Nenhuma | `200` | — |
-| `GET` | `/sessoes/{id}` | Busca sessão por ID | Nenhuma | `200` | `404` |
-| `POST` | `/pedidos` | Registra uma compra com seus ingressos | R1 e R3 | `201` | `400`, `404` |
-| `GET` | `/pedidos/{id}` | Consulta um pedido e seus ingressos | Nenhuma | `200` | `404` |
-| `GET` | `/ingressos` | Lista ingressos emitidos | Nenhuma | `200` | — |
-| `GET` | `/ingressos/{id}` | Busca ingresso por ID | Nenhuma | `200` | `404` |
+Cada recurso oferece POST (201), GET de coleção (200), GET por ID (200), PUT por ID (200) e DELETE por ID (204).
+
+| Recurso | POST e PUT | Filtros de listagem |
+|---|---|---|
+| `/filmes` | Cadastrar/editar filme | `titulo`, `duracaoMinutos` |
+| `/salas` | Cadastrar/editar sala | `nome`, `capacidade` |
+| `/sessoes` | Cadastrar/editar sessão, verificando R2 | `filmeId`, `salaId`, `inicioDe`, `inicioAte` |
+| `/pedidos` | Comprar/substituir ingressos de uma sessão, respeitando R1 e R3 | `sessaoId`, `dataDe`, `dataAte` |
+| `/ingressos` | Adicionar ao pedido existente/alterar tipo, respeitando R1 e R3 | `sessaoId`, `pedidoId`, `tipo` |
+
+Todos os GET de coleção aceitam `page`, `size` e `sort` (ex.: `/filmes?titulo=Interestelar&page=0&size=5&sort=titulo,asc`). O resultado é um objeto paginado com `content`, `number`, `size`, `totalElements`, `totalPages`, `first` e `last`, e não mais um array simples.
+
+As operações de escrita preservam a lotação, a cota de meia-entrada, o intervalo de 20 minutos entre sessões e o limite de seis ingressos. Não é possível excluir um filme/sala que possua sessões, nem alterar/excluir uma sessão com ingressos. O cancelamento de um pedido remove seus ingressos atomicamente; um ingresso individual não pode ser removido se for o último. Consulte o contrato da API para as condições e exemplos completos.
 
 Exemplo de requisição:
 
@@ -142,13 +140,13 @@ Todo erro tratado pela API segue o mesmo formato. Este é o `400` devolvido quan
 }
 ```
 
-Um campo inválido também devolve `400`, com a lista `campos` identificando o problema. Um ID inexistente devolve `404`.
+Um campo inválido também devolve `400`, com a lista `campos` identificando o problema. Um ID inexistente devolve `404`. Um conflito com vínculos ou estado do recurso devolve `409`.
 
-### As planejadas
+### Limitações e próximos passos
 
-No escopo definido para esta etapa, **não há outras rotas planejadas ainda sem implementação**. As rotas previstas no contrato atual estão respondendo, conforme os testes funcionais realizados pelo grupo. Funcionalidades futuras, como seleção de assentos e pagamentos reais, estão fora do escopo.
+A API ainda não processa estatísticas por mensageria; isso será implementado na carta secreta. Pagamentos reais, escolha de poltronas e autenticação estão fora do escopo. A escrita é serializada por um lock transacional do PostgreSQL para simplificar a garantia das regras de negócio; isso limita o paralelismo de escrita, mas não bloqueia as consultas comuns.
 
-O contrato completo, com todas as rotas e os DTOs, está em [docs/contrato-da-api.md](docs/contrato-da-api.md).
+O contrato completo, com todas as rotas, os DTOs e exemplos, está em [docs/contrato-da-api.md](docs/contrato-da-api.md).
 
 ## Como executar
 
@@ -200,17 +198,21 @@ O `Dockerfile` utiliza duas etapas: Maven 3.9.12 com JDK 21 gera o JAR executáv
 
 As portas 8080 (API) e 5437 (PostgreSQL) são publicadas apenas na interface local, pois o ambiente é de desenvolvimento. As credenciais `projeto` são locais, não de produção.
 
-A configuração da carta está implementada; a confirmação de build, inicialização e testes funcionais com Docker ainda deve ser feita. A carta secreta e os demais requisitos da N3 serão implementados nas próximas etapas.
+A configuração da carta está implementada e o grupo relatou funcionamento da versão anterior. Reconstrua a imagem e valide novamente após as mudanças desta etapa. A carta secreta será implementada posteriormente.
 
 ## Situação do projeto
 
 | Parte | Situação |
 |---|---|
 | Desenho | Definido: problema e três regras neste README, modelo de domínio e contrato da API na pasta `docs/`. |
-| Estrutura | Cinco entidades persistidas por `V1__criar_tabelas.sql`, com Models, Repositories, DTOs e Services. Há cinco Controllers; a emissão de ingressos é feita pela criação de pedidos, e `IngressoController` oferece consultas. |
-| API e regras | Treze rotas implementadas. R1, R2 e R3 foram verificadas em testes manuais pelo Swagger, incluindo casos de sucesso e rejeição. |
+| Estrutura | Cinco entidades persistidas por `V1__criar_tabelas.sql`, com relacionamentos `@OneToMany` e `@ManyToOne`, Services, DTOs, Mappers e Controllers. |
+| API e regras | 25 operações REST implementadas, com CRUD, paginação, ordenação, filtros e validações de integridade. A execução da versão atual ainda precisa ser testada. |
 
-**Pendências da N3:** validação da execução via Docker, CRUD completo, relacionamentos exigidos, paginação, filtros e carta secreta (RabbitMQ e processamento assíncrono). Pagamentos, escolha de poltronas e autenticação permanecem fora do escopo.
+**Pendências da N3:** validar a versão atual, RabbitMQ, processamento assíncrono, documentação e apresentação final.
+
+## Testes de regressão
+
+Com a API em execução (`docker compose up --build`), execute `python scripts/testar_etapa3.py` (Python 3.10+; no Windows também pode usar `py scripts/testar_etapa3.py`). O script usa apenas a biblioteca padrão, cria registros de teste com nomes únicos, verifica CRUD, filtros, regras, rollback e concorrência, e tenta limpar seus próprios registros no final. Use preferencialmente um banco de desenvolvimento, não dados reais. Consulte [docs/testes-etapa3.md](docs/testes-etapa3.md) para o roteiro e as limitações.
 
 ## Documentação
 
@@ -220,3 +222,4 @@ A configuração da carta está implementada; a confirmação de build, iniciali
 | [Contrato da API](docs/contrato-da-api.md) | Todas as rotas, os DTOs, exemplos de JSON e erros |
 | [Autoavaliação](docs/autoavaliacao.md) | Critérios de revisão do código para o grupo preencher e conferir |
 | [Plano da Carta](docs/plano-da-carta.md) | Planejamento da C5 e da carta secreta |
+| [Testes da etapa 3](docs/testes-etapa3.md) | Roteiro de validação do CRUD e das regras |
