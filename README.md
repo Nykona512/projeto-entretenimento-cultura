@@ -28,7 +28,7 @@ Projeto Final da disciplina de Backend (Engenharia de Software, SATC). **N3 em d
 
 ## O problema
 
-**Tema sorteado:** 7 — Entendimento e Cultura
+**Tema sorteado:** 7 — Entretenimento e Cultura
 
 Cinemas precisam organizar seus filmes, salas, horários de exibição e vendas de ingressos. Sem verificações centralizadas, podem ocorrer sessões com horários conflitantes, compras acima do limite definido e vendas de meia-entrada além da cota permitida. A API permite cadastrar a programação e registrar compras, aplicando automaticamente essas regras para manter os dados consistentes.
 
@@ -238,11 +238,13 @@ Para validar, siga [docs/testes-etapa5.md](docs/testes-etapa5.md) e [docs/testes
 |---|---|
 | Desenho | Definido: problema e três regras neste README, modelo de domínio e contrato da API na pasta `docs/`. |
 | Estrutura | Cinco entidades persistidas por `V1__criar_tabelas.sql`, com relacionamentos `@OneToMany` e `@ManyToOne`, Services, DTOs, Mappers e Controllers. |
-| API e regras | 26 operações REST implementadas (25 de CRUD e uma consulta de estatísticas), com CRUD, paginação, ordenação, filtros e validações de integridade. Os testes funcionais da etapa 3 passaram no ambiente do grupo; o grupo confirmou o funcionamento da etapa 4 em seus testes. O grupo confirmou o funcionamento da etapa 5 após corrigir a importação do listener. A etapa 6 ainda requer validação em execução. |
+| API e regras | 26 operações REST implementadas (25 de CRUD e uma consulta de estatísticas), com CRUD, paginação, ordenação, filtros e validações de integridade. Os testes funcionais da etapa 3 passaram no ambiente do grupo; o grupo confirmou o funcionamento da etapa 4 em seus testes. O grupo confirmou o funcionamento da etapa 5 após corrigir a importação do listener. O grupo relatou funcionamento da etapa 6 nos testes realizados; a validação integrada final permanece pendente. |
 
-**Pendências da N3:** validar a etapa 6, realizar testes finais e concluir documentação e apresentação.
+**Pendências da N3:** executar a validação integrada da etapa 7, conferir o repositório público em ambiente limpo e concluir documentação e apresentação.
 
 ## Testes de regressão
+
+Para a validação integrada da N3, com os três containers ativos, execute `python scripts/testar_etapa7.py --recriar`. O script verifica o contrato OpenAPI, migrations, executa as etapas 3–6 em sequência e testa casos de limite e persistência após recriar os containers. Ele interrompe os serviços durante alguns testes; use somente em desenvolvimento. Não remove volumes. Veja [docs/testes-etapa7.md](docs/testes-etapa7.md) para a execução em ambiente limpo e a matriz de requisitos.
 
 Com a API em execução (`docker compose up --build`), execute `python scripts/testar_etapa3.py` (Python 3.10+; no Windows também pode usar `py scripts/testar_etapa3.py`). O script usa apenas a biblioteca padrão, cria registros de teste com nomes únicos, verifica CRUD, filtros, regras, rollback e concorrência, e tenta limpar seus próprios registros no final. Use preferencialmente um banco de desenvolvimento, não dados reais. Consulte [docs/testes-etapa3.md](docs/testes-etapa3.md) para o roteiro e as limitações.
 
@@ -258,3 +260,4 @@ Com a API em execução (`docker compose up --build`), execute `python scripts/t
 | [Testes da etapa 4](docs/testes-etapa4.md) | Topologia RabbitMQ, disponibilidade da API e recuperação do broker |
 | [Testes da etapa 5](docs/testes-etapa5.md) | Outbox, producer, consumer, indisponibilidade, reentrega e projeção |
 | [Testes da etapa 6](docs/testes-etapa6.md) | Consulta pública, estados da projeção e recuperação do broker |
+| [Validação final da etapa 7](docs/testes-etapa7.md) | Matriz de requisitos N3, testes integrados e procedimento de ambiente limpo |
