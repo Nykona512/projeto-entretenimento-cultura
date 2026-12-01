@@ -42,5 +42,8 @@ build/
 __pycache__/
 *.pyc
 
-# Relatório local de carga
+# Relatórios locais de carga
 carga-n3*.json
+
+# Evidências oficiais documentadas
+!docs/evidencias-n3/carga-n3*.json

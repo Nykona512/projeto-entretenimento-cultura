@@ -1,0 +1,54 @@
+{
+  "status": "APROVADO",
+  "tag": "N3-carga-9b795db0083f",
+  "fases": [
+    {
+      "fase": "broker ligado — disputa da lotação",
+      "requisicoes": 100,
+      "concorrencia": 12,
+      "http": {
+        "201": 50,
+        "400": 50
+      },
+      "duracao_s": 1.206,
+      "req_s": 82.93,
+      "p50_ms": 159.33,
+      "p95_ms": 309.54,
+      "p99_ms": 405.19,
+      "max_ms": 425.52
+    },
+    {
+      "fase": "broker desligado — disputa da cota",
+      "requisicoes": 100,
+      "concorrencia": 12,
+      "http": {
+        "201": 40,
+        "400": 60
+      },
+      "duracao_s": 0.934,
+      "req_s": 107.07,
+      "p50_ms": 82.13,
+      "p95_ms": 187.09,
+      "p99_ms": 192.08,
+      "max_ms": 220.09
+    },
+    {
+      "fase": "broker desligado — completar lotação",
+      "requisicoes": 100,
+      "concorrencia": 12,
+      "http": {
+        "201": 60,
+        "400": 40
+      },
+      "duracao_s": 1.057,
+      "req_s": 94.62,
+      "p50_ms": 148.21,
+      "p95_ms": 187.83,
+      "p99_ms": 195.03,
+      "max_ms": 216.09
+    }
+  ],
+  "inicio": "2026-11-30T20:36:54.599315",
+  "recuperacao_s": 24.168,
+  "eventos_recuperados": 100
+}

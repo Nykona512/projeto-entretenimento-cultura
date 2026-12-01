@@ -1,6 +1,6 @@
 # Resultados consolidados — N3
 
-Execuções locais da equipe em 30/11/2026. Fontes: relatórios JSON originais em [evidências](evidencias-n3/README.md), não medições simuladas. Escopo: API de cinema, PostgreSQL e RabbitMQ no Docker, com Python via IPv4. Hardware exato e número de CPUs não foram informados. O monitor registrou limite de memória de 7,692 GiB por container.
+Execuções locais da equipe em 30/11/2026. Fontes: relatórios JSON em [evidências](evidencias-n3/README.md), provenientes das execuções reais; três cópias públicas foram sanitizadas sem alterar as métricas. Escopo: API de cinema, PostgreSQL e RabbitMQ no Docker, com Python via IPv4. Hardware exato e número de CPUs não foram informados. O monitor registrou limite de memória de 7,692 GiB por container.
 
 ## 1. Síntese
 
@@ -67,4 +67,3 @@ python scripts/testar_carga_n3.py --requisicoes 5000 --concorrencia 256 --timeou
 
 Não é necessário reproduzir o teste extremo durante os 15 minutos de apresentação. O teste manipula a stack de desenvolvimento, reinicia a API, cria e limpa dados de negócio e mantém eventos/recibos e a mensagem inválida de teste na DLQ. Não use em produção. A aprovação comprova os casos verificados, não uma garantia de exatamente uma vez, alta disponibilidade, latência máxima, ausência universal de perda ou capacidade ilimitada. A nota final depende do professor.
 
-Ver [roteiro da apresentação](apresentacao-n3.md).

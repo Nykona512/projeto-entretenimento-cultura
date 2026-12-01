@@ -10,7 +10,7 @@ Relatórios fornecidos pela equipe em 30/11/2026, usando IPv4 (`127.0.0.1`), lot
 | `carga-n3-estresse-ipv4.json` | 500 / 32 | 1500 | 114,30 | 126,78 | 543,06 | 66,969 | 500/500 |
 | `carga-n3-intensivo-ipv4.json` | 1000 / 64 | 3000 | 120,88 | 138,25 | 1907,75 | 120,935 | 1000/1000 |
 
-As três execuções foram aprovadas, com 2400 HTTP 201 e 2400 HTTP 400 esperados, sem HTTP 500; as duas últimas validaram a DLQ. Os JSON originais foram preservados em [evidências](evidencias-n3/README.md). A vazão agregada é total de POSTs dividido pela soma das durações das três fases, não o tempo completo do teste. O pior p95 é o maior p95 das fases, não um percentil global. Como volume e concorrência variaram juntos, a saturação é uma hipótese, não um limite demonstrado.
+As três execuções foram aprovadas, com 2400 HTTP 201 e 2400 HTTP 400 esperados, sem HTTP 500; as duas últimas validaram a DLQ. As cópias públicas dos relatórios estão em [evidências](evidencias-n3/README.md), com as métricas preservadas e os identificadores de containers removidos dos três relatórios monitorados. A vazão agregada é total de POSTs dividido pela soma das durações das três fases, não o tempo completo do teste. O pior p95 é o maior p95 das fases, não um percentil global. Como volume e concorrência variaram juntos, a saturação é uma hipótese, não um limite demonstrado.
 
 ## Ajuste controlado
 

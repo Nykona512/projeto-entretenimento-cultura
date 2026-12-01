@@ -64,4 +64,4 @@ A última versão do código não foi alterada pela revisão documental. A aprov
 
 ### Revisão de robustez
 
-A revisão final acrescentou índices (V3), ajuste do log SQL e um [teste de carga e recuperação](testes-carga-n3.md). Os oito testes IPv4 foram aprovados, totalizando 43.800 tentativas e 14.600 eventos pendentes recuperados. O teste final de 15.000 tentativas com 256 workers aprovou as verificações e terminou com backlog zero. Ver [resultados consolidados](resultados-benchmark-n3.md) e [evidências originais](evidencias-n3/README.md). A aprovação do benchmark não substitui a demonstração ao vivo e não determina nota oficial.
+A revisão final acrescentou índices (V3), ajuste do log SQL e um [teste de carga e recuperação](testes-carga-n3.md). Os oito testes IPv4 foram aprovados, totalizando 43.800 tentativas e 14.600 eventos pendentes recuperados. O teste final de 15.000 tentativas com 256 workers aprovou as verificações e terminou com backlog zero. Ver [resultados consolidados](resultados-benchmark-n3.md) e [evidências dos benchmarks](evidencias-n3/README.md). A aprovação do benchmark não substitui a demonstração ao vivo e não determina nota oficial.

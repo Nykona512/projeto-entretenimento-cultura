@@ -367,5 +367,5 @@ O grupo relatou aprovação dos testes executados da suíte integrada da Etapa 7
 | [Benchmark e ajustes do Outbox](docs/benchmark-n3.md) | Parâmetros, referência medida, metodologia e monitoramento |
 | [Revisão final](docs/revisao-final-n3.md) | Auditoria de requisitos, alterações e limites da validação |
 | [Resultados consolidados do benchmark](docs/resultados-benchmark-n3.md) | Oito execuções IPv4, comparação, diagnóstico e limitações |
-| [Evidências originais](docs/evidencias-n3/README.md) | Relatórios JSON e hashes SHA-256 |
+| [Evidências dos benchmarks](docs/evidencias-n3/README.md) | Relatórios JSON públicos, sanitização e hashes SHA-256 |
 
