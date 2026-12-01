@@ -368,4 +368,4 @@ O grupo relatou aprovação dos testes executados da suíte integrada da Etapa 7
 | [Revisão final](docs/revisao-final-n3.md) | Auditoria de requisitos, alterações e limites da validação |
 | [Resultados consolidados do benchmark](docs/resultados-benchmark-n3.md) | Oito execuções IPv4, comparação, diagnóstico e limitações |
 | [Evidências originais](docs/evidencias-n3/README.md) | Relatórios JSON e hashes SHA-256 |
-| [Apresentação N3](docs/apresentacao-n3.md) | Roteiro de 15 minutos, demonstração e preparação para perguntas |
+
