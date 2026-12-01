@@ -369,3 +369,9 @@ O grupo relatou aprovação dos testes executados da suíte integrada da Etapa 7
 | [Resultados consolidados do benchmark](docs/resultados-benchmark-n3.md) | Oito execuções IPv4, comparação, diagnóstico e limitações |
 | [Evidências dos benchmarks](docs/evidencias-n3/README.md) | Relatórios JSON públicos, sanitização e hashes SHA-256 |
 
+### Slides sobre o projeto
+
+[Slides técnicos — N3 (PDF)](docs/slides-n3.pdf)
+
+Representação visual do domínio, arquitetura, cartas-desafio,
+mensageria assíncrona e resultados dos testes de desempenho.
