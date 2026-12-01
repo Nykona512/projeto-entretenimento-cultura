@@ -8,8 +8,8 @@ import time
 from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
 
-API = os.environ.get("CINEMA_API_URL", "http://localhost:8080").rstrip("/")
-BROKER = os.environ.get("CINEMA_RABBITMQ_URL", "http://localhost:15672").rstrip("/")
+API = os.environ.get("CINEMA_API_URL", "http://127.0.0.1:8080").rstrip("/")
+BROKER = os.environ.get("CINEMA_RABBITMQ_URL", "http://127.0.0.1:15672").rstrip("/")
 USER = os.environ.get("CINEMA_RABBITMQ_USER", "cinema")
 PASSWORD = os.environ.get("CINEMA_RABBITMQ_PASSWORD", "cinema-local")
 AUTH = "Basic " + base64.b64encode(f"{USER}:{PASSWORD}".encode()).decode()

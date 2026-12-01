@@ -49,7 +49,7 @@ A lotação total também é validada. Compras e alterações de ingressos só s
 - Escopo acadêmico local: sem autenticação/autorização, pagamentos reais, integração fiscal, poltronas numeradas, frontend ou deploy em produção. Não há verificação documental da elegibilidade à meia-entrada; a cota é uma regra do projeto, não uma validação de conformidade jurídica.
 - A API depende do PostgreSQL. A falha do RabbitMQ não impede compras válidas, mas pode atrasar as estatísticas. A projeção não autoriza vendas.
 - Broker de nó único, sem garantia de alta disponibilidade, entrega exatamente uma vez ou latência máxima. Falhas persistentes no consumo podem levar mensagens à DLQ; o reprocessamento é manual. Eventos e recibos não têm política automática de retenção.
-- Um lock transacional compartilhado serializa escritas do domínio e do consumidor para preservar integridade; privilegia consistência em detrimento do paralelismo. Não há teste de carga formal.
+- Um lock transacional compartilhado serializa escritas do domínio e do consumidor para preservar integridade; privilegia consistência em detrimento do paralelismo. Os benchmarks locais mostram contenção recorrente e crescimento de latência em concorrência elevada; não estabelecem capacidade sustentável de produção.
 - Credenciais e portas são locais de desenvolvimento. As datas do domínio usam `LocalDateTime`, sem fuso explícito; `atualizadoEm` das estatísticas é um instante UTC.
 - A suíte automatizada é de integração HTTP/Docker, não de testes unitários JUnit; não pretende comprovar a carta C2.
 
@@ -303,7 +303,7 @@ Teste adicional de concorrência e recuperação da carta secreta (somente ambie
 python scripts/testar_carga_n3.py --requisicoes 100 --concorrencia 12 --relatorio carga-n3.json
 ```
 
-Consulte [o roteiro de carga e robustez](docs/testes-carga-n3.md) para interpretar as métricas, testar a DLQ e registrar evidências. A revisão de desempenho acrescenta a V3 (índices) e desativa o log SQL por padrão; os resultados de carga ainda precisam ser medidos no ambiente da equipe.
+Consulte [o roteiro de carga e robustez](docs/testes-carga-n3.md) para interpretar as métricas, testar a DLQ e registrar evidências. A revisão de desempenho acrescenta a V3 (índices) e desativa o log SQL por padrão; a configuração original 20/2000 foi validada pela equipe em testes IPv4 de até 3.000 tentativas. A configuração otimizada 100/500 também foi validada: 15.000 tentativas com 256 workers, 7.500 compras aprovadas, 7.500 rejeições esperadas e 5.000 eventos recuperados em 73,672 s, sem HTTP inesperados. Em oito testes IPv4, 43.800 tentativas e 14.600 eventos recuperados. Consulte [resultados consolidados](docs/resultados-benchmark-n3.md) e [benchmark e ajustes do Outbox](docs/benchmark-n3.md).
 
 ## 9. Cartas-desafio
 
@@ -340,7 +340,7 @@ O diagrama resume o caminho lógico do evento. Os dois blocos que mencionam Post
 | Consumer assíncrono separado | `EventoConsumer` (`@RabbitListener`) em thread própria; `ProcessamentoEvento` recalcula e grava as estatísticas |
 | API responde quando o broker falha | `Outbox` registra evento na transação da compra; publicação agendada e novas tentativas sem bloquear a requisição |
 
-A mensagem carrega `eventoId` e `sessaoId`. O producer agendado consulta o Outbox em lotes de até 20 eventos, com intervalo de 2 segundos após a execução anterior; em caso de falha de publicação, adia o evento por 10 segundos e encerra o lote atual. A espera pela confirmação após o envio é limitada a 5 segundos. O consumidor valida a referência ao Outbox, ignora duplicatas via recibo e recalcula a projeção a partir do estado real do banco. A gravação da projeção e do recibo é atômica. O `InicializadorRabbitMq` tenta declarar a topologia e iniciar o listener em segundo plano. Falhas de consumo têm tentativas limitadas e rejeição final para a DLQ, quando aplicável.
+A mensagem carrega `eventoId` e `sessaoId`. O producer agendado consulta o Outbox em lotes configuráveis (100 eventos por padrão), com intervalo configurável (500 ms por padrão) após a execução anterior; em caso de falha de publicação, adia o evento por 10 segundos e encerra o lote atual. A espera pela confirmação após o envio é limitada a 5 segundos. O consumidor valida a referência ao Outbox, ignora duplicatas via recibo e recalcula a projeção a partir do estado real do banco. A gravação da projeção e do recibo é atômica. O `InicializadorRabbitMq` tenta declarar a topologia e iniciar o listener em segundo plano. Falhas de consumo têm tentativas limitadas e rejeição final para a DLQ, quando aplicável.
 
 Eventos são registrados na criação e alterações efetivas de sessões, compras, substituição e cancelamento de pedidos, emissão, mudança de tipo e exclusão de ingressos. Se um pedido mudar de sessão, ambas são afetadas. A exclusão de sessão sem ingressos remove a projeção via FK em cascata; eventos antigos não recriam sessões apagadas. A migration V2 também cria eventos para as sessões já cadastradas.
 
@@ -363,6 +363,9 @@ O grupo relatou aprovação dos testes executados da suíte integrada da Etapa 7
 | [Testes da etapa 5](docs/testes-etapa5.md) | Outbox, producer e consumer |
 | [Testes da etapa 6](docs/testes-etapa6.md) | Estatísticas e consistência eventual |
 | [Testes da etapa 7](docs/testes-etapa7.md) | Validação integrada e ambiente limpo |
-
 | [Carga e robustez da carta secreta](docs/testes-carga-n3.md) | Concorrência, falhas, recuperação, idempotência e métricas |
+| [Benchmark e ajustes do Outbox](docs/benchmark-n3.md) | Parâmetros, referência medida, metodologia e monitoramento |
 | [Revisão final](docs/revisao-final-n3.md) | Auditoria de requisitos, alterações e limites da validação |
+| [Resultados consolidados do benchmark](docs/resultados-benchmark-n3.md) | Oito execuções IPv4, comparação, diagnóstico e limitações |
+| [Evidências originais](docs/evidencias-n3/README.md) | Relatórios JSON e hashes SHA-256 |
+| [Apresentação N3](docs/apresentacao-n3.md) | Roteiro de 15 minutos, demonstração e preparação para perguntas |

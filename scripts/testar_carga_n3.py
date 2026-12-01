@@ -10,6 +10,7 @@ from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta
 from pathlib import Path
+from threading import Event
 from uuid import uuid4
 
 # Este teste controla o Compose local: nunca envie requisições a outro ambiente.
@@ -18,6 +19,7 @@ os.environ['CINEMA_RABBITMQ_URL'] = 'http://127.0.0.1:15672'
 os.environ['CINEMA_RABBITMQ_USER'] = 'cinema'
 os.environ['CINEMA_RABBITMQ_PASSWORD'] = 'cinema-local'
 
+from monitor_carga_n3 import MonitorCarga
 from testar_etapa3 import expect, http, page, pedido
 from testar_etapa4 import AUTH, BROKER, FILA_ERROS, obter
 from testar_etapa5 import (aguardar, aguardar_api, compose, conferir, eventos,
@@ -38,25 +40,40 @@ def percentil(valores, p):
 
 
 def rodada(sessao, tipo, quantidade, workers, aceitos, nome, relatorio):
+    interromper = Event()
+    mensagem_esperada = ('R1: A cota de meia-entrada desta sessão (40%) já foi atingida.'
+                         if tipo == 'MEIA' else 'Não há mais ingressos disponíveis para esta sessão.')
+
     def comprar(_):
+        if interromper.is_set():
+            return None  # Não dispara mais POSTs após detectar falha inesperada.
         inicio = time.perf_counter()
         try:
             codigo, dados = http('POST', '/pedidos', pedido(sessao, tipo))
+            if codigo not in (201, 400) or (codigo == 400 and (
+                    not isinstance(dados, dict) or dados.get('mensagem') != mensagem_esperada)):
+                interromper.set()
             return codigo, dados, (time.perf_counter() - inicio) * 1000
         except Exception as exc:
             # Sem retry de POST: o servidor pode ter gravado antes da falha de rede.
+            interromper.set()
             return 'ERRO_REDE', str(exc), (time.perf_counter() - inicio) * 1000
 
     inicio = time.perf_counter()
     with ThreadPoolExecutor(max_workers=workers) as pool:
-        resultados = list(pool.map(comprar, range(quantidade)))
+        try:
+            resultados = [r for r in pool.map(comprar, range(quantidade)) if r is not None]
+        except BaseException:
+            interromper.set()
+            raise
     duracao = time.perf_counter() - inicio
     codigos = Counter(str(r[0]) for r in resultados)
     latencias = [r[2] for r in resultados]
     metricas = {
         'fase': nome, 'requisicoes': quantidade, 'concorrencia': workers,
         'http': dict(codigos), 'duracao_s': round(duracao, 3),
-        'req_s': round(quantidade / duracao, 2),
+        'executadas': len(resultados), 'nao_enviadas': quantidade - len(resultados),
+        'req_s': round(len(resultados) / duracao, 2),
         'p50_ms': round(percentil(latencias, 50), 2),
         'p95_ms': round(percentil(latencias, 95), 2),
         'p99_ms': round(percentil(latencias, 99), 2),
@@ -64,7 +81,8 @@ def rodada(sessao, tipo, quantidade, workers, aceitos, nome, relatorio):
     }
     relatorio.append(metricas)
     print(json.dumps(metricas, ensure_ascii=False), flush=True)
-    exigir(codigos['201'] == aceitos and codigos['400'] == quantidade - aceitos,
+    exigir(len(resultados) == quantidade and codigos['201'] == aceitos
+           and codigos['400'] == quantidade - aceitos,
            f'{nome}: HTTP inesperados: {codigos}; exemplos de falha: '
            f'{[r[:2] for r in resultados if r[0] not in (201, 400)][:3]}')
     ids = [r[1]['id'] for r in resultados if r[0] == 201]
@@ -77,7 +95,8 @@ def rodada(sessao, tipo, quantidade, workers, aceitos, nome, relatorio):
                    and dados['ingressos'][0]['sessaoId'] == sessao,
                    f'Resposta de compra inconsistente: {dados}')
         else:
-            exigir(dados['status'] == 400, f'Erro de domínio inesperado: {dados}')
+            exigir(dados['status'] == 400 and dados['mensagem'] == mensagem_esperada,
+                   f'Erro de domínio inesperado: {dados}')
     return metricas, ids
 
 
@@ -126,16 +145,27 @@ def limpar(sessao):
     expect('DELETE', f'/sessoes/{sessao}', 204)
 
 
+def aguardar_backlog(timeout):
+    aguardar('backlog global zerado (publicação e recibos)', lambda: sql("""
+        SELECT count(*) FROM evento_outbox o
+        LEFT JOIN evento_processado p ON p.evento_id=o.id
+        WHERE o.publicado_em IS NULL OR p.evento_id IS NULL
+        """) == '0', timeout=timeout)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--requisicoes', type=int, default=100, help='POSTs por fase (10 a 1000)')
-    parser.add_argument('--concorrencia', type=int, default=12, help='Workers HTTP (1 a 64)')
+    parser.add_argument('--requisicoes', type=int, default=100, help='POSTs por fase (10 a 5000)')
+    parser.add_argument('--concorrencia', type=int, default=12, help='Workers HTTP (1 a 256)')
     parser.add_argument('--timeout', type=int, default=300, help='Prazo de drenagem em segundos')
     parser.add_argument('--dlq', action='store_true', help='Injeta um evento inválido e deixa evidência na DLQ')
     parser.add_argument('--relatorio', type=Path, help='Salva métricas JSON em caminho local')
+    parser.add_argument('--monitorar', action='store_true', help='Amostra Docker e PostgreSQL durante o teste')
     args = parser.parse_args()
-    if not 10 <= args.requisicoes <= 1000 or not 1 <= args.concorrencia <= 64 or args.timeout < 30:
-        parser.error('Use 10–1000 requisições, 1–64 workers e timeout >= 30.')
+    if not 10 <= args.requisicoes <= 5000 or not 1 <= args.concorrencia <= 256 or args.timeout < 30:
+        parser.error('Use 10–5000 requisições, 1–256 workers e timeout >= 30.')
+    if not __debug__:
+        parser.error('Não use python -O: as funções auxiliares usam assert.')
     os.chdir(ROOT)
     for servico, porta, host in [('api', '8080', '8080'), ('rabbitmq', '15672', '15672'),
                                  ('postgres', '5432', '5437')]:
@@ -146,9 +176,22 @@ def main():
     salas, sessoes, metricas = [], [], []
     broker_parado = False
     resultado = {'status': 'FALHOU', 'tag': tag, 'fases': metricas, 'inicio': datetime.now().isoformat()}
+    monitor = None
     try:
         aguardar_api()
         aguardar('fila de erros disponível', lambda: fila_erros() >= 0, timeout=timeout)
+        # Evita medir concorrência com eventos da limpeza de um teste anterior.
+        aguardar_backlog(timeout)
+        valores = compose('exec', '-T', 'api', 'printenv',
+                          'CINEMA_OUTBOX_LOTE', 'CINEMA_OUTBOX_INTERVALO_MS').splitlines()
+        exigir(len(valores) == 2, 'Não foi possível ler a configuração do Outbox no container')
+        resultado['outbox'] = {'lote': int(valores[0]), 'intervalo_ms': int(valores[1])}
+        resultado['api_url'] = os.environ['CINEMA_API_URL']
+        resultado['requisicoes_por_fase'] = n
+        resultado['concorrencia'] = workers
+        if args.monitorar:
+            monitor = MonitorCarga(compose('ps', '-q').splitlines())
+            monitor.start()
         filme = expect('POST', '/filmes', 201, {'titulo': tag, 'duracaoMinutos': 90})['id']
         for capacidade in (n // 2, n):
             sala = expect('POST', '/salas', 201, {'nome': f'{tag}-{capacidade}', 'capacidade': capacidade})['id']
@@ -160,7 +203,11 @@ def main():
             conferir_projecao(sessao, capacidade, 0, 0, timeout)
         a, b = sessoes
         orfaos_antes = sql('SELECT count(*) FROM pedido p WHERE NOT EXISTS (SELECT 1 FROM ingresso i WHERE i.pedido_id=p.id)')
+        if monitor:
+            monitor.fase = 'compras_broker_ligado'
         _, ids = rodada(a, 'INTEIRA', n, workers, n // 2, 'broker ligado — disputa da lotação', metricas)
+        if monitor:
+            monitor.fase = 'drenagem_broker_ligado'
         conferir_banco(a, n // 2, 0, ids)
         conferir_projecao(a, n // 2, n // 2, 0, timeout)
         print('OK: concorrência, lotação e eventos com broker ligado', flush=True)
@@ -168,8 +215,14 @@ def main():
         broker_parado = True
         compose('stop', 'rabbitmq')
         cota = n * 40 // 100
+        if monitor:
+            monitor.fase = 'compras_broker_desligado_cota'
         _, meias = rodada(b, 'MEIA', n, workers, cota, 'broker desligado — disputa da cota', metricas)
+        if monitor:
+            monitor.fase = 'compras_broker_desligado_lotacao'
         _, inteiras = rodada(b, 'INTEIRA', n, workers, n - cota, 'broker desligado — completar lotação', metricas)
+        if monitor:
+            monitor.fase = 'verificacao_e_restart'
         conferir_banco(b, n - cota, cota, meias + inteiras)
         exigir(sql('SELECT count(*) FROM pedido p WHERE NOT EXISTS (SELECT 1 FROM ingresso i WHERE i.pedido_id=p.id)') == orfaos_antes,
                'Compras rejeitadas deixaram pedidos órfãos')
@@ -183,6 +236,8 @@ def main():
         conferir_banco(b, n - cota, cota, meias + inteiras)
         exigir(sum(e['publicado_em'] is None for e in eventos(b)) == n, 'Eventos não sobreviveram ao restart')
         print(f'OK: {n} compras e eventos persistidos durante falha e reinício da API', flush=True)
+        if monitor:
+            monitor.fase = 'recuperacao'
         inicio = time.perf_counter()
         compose('start', 'rabbitmq')
         broker_parado = False
@@ -191,6 +246,8 @@ def main():
         resultado['eventos_recuperados'] = n
         print(f"OK: {n} eventos recuperados em {resultado['recuperacao_s']} s", flush=True)
 
+        if monitor:
+            monitor.fase = 'duplicata_e_dlq'
         e = eventos(b)[-1]
         publicar_duplicado(e['id'], b)
         aguardar('reentrega ignorada', lambda: f"Consumer: evento {e['id']} duplicado ignorado." in
@@ -213,7 +270,12 @@ def main():
             resultado['dlq'] = 'validada; mensagem de teste preservada; consumidor ativo'
             print('OK: evento inconsistente rejeitado e encaminhado à DLQ', flush=True)
         resultado['status'] = 'APROVADO'
+    except BaseException as exc:
+        resultado['erro'] = str(exc) or type(exc).__name__
+        raise
     finally:
+        if monitor:
+            resultado['monitoramento'] = monitor.stop()
         try:
             if broker_parado:
                 compose('start', 'rabbitmq')
@@ -224,8 +286,13 @@ def main():
                 expect('DELETE', f'/filmes/{filme}', 204)
             for sala in salas:
                 expect('DELETE', f'/salas/{sala}', 204)
-        except Exception:
+            if resultado['status'] == 'APROVADO':
+                # Cancelamentos da limpeza também geram eventos. Drene antes de outro benchmark.
+                aguardar_backlog(timeout)
+                resultado['backlog_final'] = 0
+        except BaseException as exc:
             resultado['status'] = 'FALHOU'
+            resultado['erro_limpeza'] = str(exc) or type(exc).__name__
             print(f'Limpeza incompleta. Confira registros com prefixo {tag}.', flush=True)
             raise
         finally:

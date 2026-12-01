@@ -19,8 +19,8 @@ def executar(*args):
     # As verificações das etapas anteriores usam assert e endereços locais.
     env.pop('PYTHONOPTIMIZE', None)
     env['PYTHONUNBUFFERED'] = '1'
-    env.update(CINEMA_API_URL='http://localhost:8080',
-               CINEMA_RABBITMQ_URL='http://localhost:15672',
+    env.update(CINEMA_API_URL='http://127.0.0.1:8080',
+               CINEMA_RABBITMQ_URL='http://127.0.0.1:15672',
                CINEMA_RABBITMQ_USER='cinema', CINEMA_RABBITMQ_PASSWORD='cinema-local')
     subprocess.run(list(args), cwd=ROOT, env=env, check=True)
 
@@ -157,7 +157,7 @@ def main():
     os.chdir(ROOT)
     import testar_etapa3 as e3
     # O módulo legado lê sys.argv[1] como URL; não deixar --recriar virar a URL.
-    e3.BASE = 'http://localhost:8080'
+    e3.BASE = 'http://127.0.0.1:8080'
     import testar_etapa5 as e5
     import testar_etapa6 as e6
     executar('docker', 'compose', 'config', '--quiet')

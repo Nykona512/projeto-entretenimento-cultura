@@ -12,7 +12,7 @@ python scripts/testar_etapa7.py --recriar
 python scripts/testar_carga_n3.py --requisicoes 100 --concorrencia 12 --relatorio carga-n3.json
 ```
 
-No Windows, `py` pode substituir `python`. Rode primeiro a regressão. O teste de carga aceita 10–1000 requisições por fase, 1–64 workers e `--timeout` de drenagem (300 s por padrão). Aumente gradualmente, por exemplo 200/24 ou 500/32, somente depois de validar os cenários menores. Não execute no ambiente de produção. Não execute várias instâncias do script simultaneamente.
+No Windows, `py` pode substituir `python`. Rode primeiro a regressão. O teste de carga aceita 10–5000 requisições por fase, 1–256 workers e `--timeout` de drenagem (300 s por padrão). Aumente gradualmente, por exemplo 200/24 ou 500/32, somente depois de validar os cenários menores. Não execute no ambiente de produção. Não execute várias instâncias do script simultaneamente.
 
 ## O que é verificado
 
@@ -25,7 +25,7 @@ No Windows, `py` pode substituir `python`. Rode primeiro a regressão. O teste d
 | Recuperação | Broker iniciado | Todos os 100 eventos publicados e consumidos; projeção 100/100, 60 inteiras, 40 meias, receita R$ 2.400,00 |
 | Duplicata | Reenvio de evento já processado | Mesmo recibo e projeção; log de duplicata |
 
-O script confronta os IDs e valores dos pedidos, a quantidade/tipo de ingressos, a ausência de novos pedidos órfãos, os eventos, os recibos e as estatísticas. Rejeições esperadas são parte da regra de negócio, não falhas de infraestrutura. HTTP 5xx, erro de rede, quantidade incorreta de respostas ou divergência do estado persistido reprovam o teste. Não há retry de POST pelo cliente, evitando criar compras adicionais quando uma resposta se perde.
+O script confronta os IDs e valores dos pedidos, a quantidade/tipo de ingressos, a ausência de novos pedidos órfãos, os eventos, os recibos e as estatísticas. Rejeições esperadas são parte da regra de negócio, não falhas de infraestrutura. HTTP 5xx, erro de rede, HTTP inesperado, HTTP 400 com mensagem de negócio diferente da esperada, quantidade incorreta de respostas ou divergência do estado persistido reprovam o teste. Ao detectar falha HTTP/rede ou mensagem inesperada de rejeição, os workers deixam de iniciar novos POSTs; os que já estão em andamento terminam. Não há retry de POST pelo cliente, evitando criar compras adicionais quando uma resposta se perde.
 
 ### Teste opcional da DLQ
 
@@ -37,9 +37,9 @@ Injeta uma mensagem com ID existente e sessão incompatível. Espera a fila de e
 
 ## Métricas
 
-Cada fase imprime um objeto JSON com duração, requisições/s, distribuição dos códigos HTTP e latência p50/p95/p99/máxima (ms, método nearest-rank). A latência começa quando um worker inicia o POST e termina após receber a resposta; não inclui a espera por worker livre. O throughput inclui sucessos e rejeições esperadas. É uma carga em lote com concorrência limitada, não um teste de soak nem uma garantia de capacidade máxima. O tempo de recuperação inclui `docker compose start rabbitmq`, retomada e drenagem até confirmação dos eventos da sessão. O relatório opcional salva os resultados coletados; use um nome diferente por execução.
+Cada fase imprime um objeto JSON com duração, requisições/s, distribuição dos códigos HTTP e latência p50/p95/p99/máxima (ms, método nearest-rank). A latência começa quando um worker inicia o POST e termina após receber a resposta; não inclui a espera por worker livre. O throughput inclui sucessos e rejeições esperadas. É uma carga em lote com concorrência limitada, não um teste de soak nem uma garantia de capacidade máxima. O tempo de recuperação inclui `docker compose start rabbitmq`, retomada e drenagem até confirmação dos eventos da sessão. O relatório opcional salva os resultados coletados, inclusive configuração do Outbox no container, requisições executadas e não enviadas, e amostras de diagnóstico se `--monitorar` for informado; use um nome diferente por execução. O teste aguarda publicação e recibos globais antes de iniciar e após a limpeza de uma execução aprovada. Se houver evento válido sem recibo na DLQ, investigue-o antes de repetir. Veja [benchmark e ajustes do Outbox](benchmark-n3.md).
 
-Registre o hardware, recursos do Docker Desktop, data, parâmetros e resultados reais. Compare latências e tempos de recuperação sem inventar metas do professor. Se o timeout for insuficiente, examine o backlog e os logs antes de aumentar o prazo. O lock global, a confirmação individual do producer, o lote de 20 eventos e o recálculo da projeção limitam o paralelismo. Não aumente threads do consumer indiscriminadamente: o lock ainda serializa as escritas.
+Registre o hardware, recursos do Docker Desktop, data, parâmetros e resultados reais. Compare latências e tempos de recuperação sem inventar metas do professor. Se o timeout for insuficiente, examine o backlog e os logs antes de aumentar o prazo. O lock global, a confirmação individual do producer, o tamanho e intervalo configuráveis dos lotes e o recálculo da projeção limitam o paralelismo. Não aumente threads do consumer indiscriminadamente: o lock ainda serializa as escritas.
 
 ## Inspeção durante a demonstração
 

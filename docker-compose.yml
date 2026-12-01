@@ -75,6 +75,9 @@ services:
       SPRING_RABBITMQ_PORT: "5672"
       SPRING_RABBITMQ_USERNAME: cinema
       SPRING_RABBITMQ_PASSWORD: cinema-local
+      # Ajustes do Outbox; podem ser sobrescritos no ambiente do host.
+      CINEMA_OUTBOX_LOTE: "${CINEMA_OUTBOX_LOTE:-100}"
+      CINEMA_OUTBOX_INTERVALO_MS: "${CINEMA_OUTBOX_INTERVALO_MS:-500}"
     ports:
       # API e Swagger disponíveis na máquina local.
       - "127.0.0.1:8080:8080"

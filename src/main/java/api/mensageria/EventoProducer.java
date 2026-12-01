@@ -11,6 +11,7 @@ import org.springframework.amqp.core.MessageDeliveryMode;
 import org.springframework.amqp.core.MessageProperties;
 import org.springframework.amqp.rabbit.connection.CorrelationData;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
@@ -21,16 +22,25 @@ public class EventoProducer {
     private final Outbox outbox;
     private final RabbitTemplate rabbit;
     private final ObjectMapper json;
+    private final int tamanhoLote;
 
-    public EventoProducer(Outbox outbox, RabbitTemplate rabbit, ObjectMapper json) {
+    public EventoProducer(Outbox outbox, RabbitTemplate rabbit, ObjectMapper json,
+                          @Value("${cinema.outbox.lote}") int tamanhoLote,
+                          @Value("${cinema.outbox.intervalo-ms}") long intervaloMs) {
+        if (tamanhoLote < 1 || tamanhoLote > 500 || intervaloMs < 100 || intervaloMs > 60000) {
+            throw new IllegalArgumentException("Outbox: lote deve estar entre 1 e 500 e intervalo entre 100 e 60000 ms.");
+        }
         this.outbox = outbox;
         this.rabbit = rabbit;
         this.json = json;
+        this.tamanhoLote = tamanhoLote;
+        log.info("Outbox: lote={}, intervalo={} ms.", tamanhoLote, intervaloMs);
     }
 
-    @Scheduled(initialDelay = 2000, fixedDelay = 2000)
+    // fixedDelay: o próximo lote começa somente após o término do anterior.
+    @Scheduled(initialDelay = 2000, fixedDelayString = "${cinema.outbox.intervalo-ms}")
     public void publicarPendentes() {
-        for (EventoSessao evento : outbox.pendentes()) {
+        for (EventoSessao evento : outbox.pendentes(tamanhoLote)) {
             try {
                 publicar(evento);
                 outbox.confirmar(evento.eventoId());

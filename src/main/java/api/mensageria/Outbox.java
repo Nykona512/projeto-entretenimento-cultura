@@ -22,12 +22,12 @@ public class Outbox {
 
     // A consulta e os updates abaixo são operações curtas; nenhuma transação
     // permanece aberta enquanto o publisher espera uma confirmação do broker.
-    public List<EventoSessao> pendentes() {
+    public List<EventoSessao> pendentes(int tamanhoLote) {
         return jdbc.query("""
                 SELECT id, sessao_id FROM evento_outbox
                 WHERE publicado_em IS NULL AND tentar_apos <= now()
-                ORDER BY tentar_apos, id LIMIT 20
-                """, (rs, n) -> new EventoSessao(rs.getLong("id"), rs.getLong("sessao_id")));
+                ORDER BY tentar_apos, id LIMIT ?
+                """, (rs, n) -> new EventoSessao(rs.getLong("id"), rs.getLong("sessao_id")), tamanhoLote);
     }
 
     public void confirmar(long id) {
