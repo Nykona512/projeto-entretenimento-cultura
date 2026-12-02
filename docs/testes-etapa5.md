@@ -12,7 +12,7 @@ docker compose ps
 docker compose logs -f api
 ```
 
-Aguarde `Started Application` e a topologia do RabbitMQ. O Flyway aplica `V2__mensageria.sql` preservando a migration V1. A API mantém as 25 operações REST; a consulta pública das estatísticas será adicionada na etapa 6.
+Aguarde `Started Application` e a topologia do RabbitMQ. O Flyway aplica as migrations V1, V2 e V3 conforme o histórico do banco. A API oferece 25 operações CRUD e `GET /sessoes/{id}/estatisticas`, totalizando 26 operações REST.
 
 ## Testes automatizados
 

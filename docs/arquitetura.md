@@ -1,6 +1,6 @@
 # Arquitetura — Sistema de Ingressos de Cinema (N3)
 
-Este documento descreve a implementação existente. O [README](../README.md) apresenta o checklist da entrega; o [modelo de domínio](modelo-de-dominio.md) detalha o banco; o [contrato](contrato-da-api.md) detalha as rotas.
+Este documento descreve a implementação existente. O [README](../README.md) apresenta a visão geral do sistema e as instruções de execução; o [modelo de domínio](modelo-de-dominio.md) detalha o banco; o [contrato](contrato-da-api.md) detalha as rotas.
 
 ## 1. Camadas e execução
 
@@ -157,7 +157,7 @@ O estado `ATUALIZADA` exige projeção e ausência de eventos sem recibo. `DESAT
 
 ## 3. Evidências de execução
 
-Os scripts `scripts/testar_etapa3.py` a `scripts/testar_etapa7.py` cobrem os fluxos funcionais e a infraestrutura local. O grupo informou aprovação da suíte da etapa 7 em seu ambiente. Consulte [testes-etapa7.md](testes-etapa7.md) para reprodução, persistência opcional e clone limpo. Esta documentação não substitui o teste em execução.
+Os scripts `scripts/testar_etapa3.py` a `scripts/testar_etapa7.py` cobrem os fluxos funcionais e a infraestrutura local. A equipe confirmou a aprovação dos testes integrados e da mensageria em dois computadores. Consulte [testes-etapa7.md](testes-etapa7.md) para reprodução, persistência opcional e clone limpo. Esta documentação não substitui o teste em execução.
 
 ## Desempenho e limites de capacidade
 

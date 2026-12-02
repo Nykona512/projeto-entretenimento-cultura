@@ -2,7 +2,7 @@
 
 ## Referência medida (antes da otimização)
 
-Relatórios fornecidos pela equipe em 30/11/2026, usando IPv4 (`127.0.0.1`), lote 20 e intervalo de 2000 ms. Os testes anteriores via `localhost` tinham atraso no cliente Python e não são a referência comparativa.
+Relatórios de execução da equipe em 30/11/2026, usando IPv4 (`127.0.0.1`), lote 20 e intervalo de 2000 ms. Os testes anteriores via `localhost` tinham atraso no cliente Python e não são a referência comparativa.
 
 | Relatório local | POSTs por fase / workers | POSTs totais | Vazão agregada (req/s) | Pico de vazão (req/s) | Pior p95 (ms) | Recuperação (s) | Eventos recuperados |
 |---|---:|---:|---:|---:|---:|---:|---:|
@@ -65,7 +65,7 @@ python scripts/testar_carga_n3.py --requisicoes 1000 --concorrencia 128 --timeou
 python scripts/testar_carga_n3.py --requisicoes 1000 --concorrencia 256 --timeout 600 --relatorio carga-n3-curva-256.json
 ```
 
-Compare vazão e p95/p99 por fase, em especial com broker ligado. Se dobrar concorrência quase não aumenta vazão, mas eleva latência, prefira o nível anterior. Os limiares não são critérios oficiais. Só então aumente a quantidade de requisições, mantendo a concorrência escolhida (32 é exemplo):
+Compare vazão e p95/p99 por fase, em especial com broker ligado. Se dobrar concorrência quase não aumenta vazão, mas eleva latência, prefira o nível anterior. Os limiares são referências experimentais, não SLAs. Só então aumente a quantidade de requisições, mantendo a concorrência escolhida (32 é exemplo):
 
 ```powershell
 python scripts/testar_carga_n3.py --requisicoes 2000 --concorrencia 32 --timeout 900 --dlq --relatorio carga-n3-6000.json
@@ -82,4 +82,4 @@ python scripts/testar_carga_n3.py --requisicoes 1000 --concorrencia 64 --timeout
 
 A coleta amostra, em segundo plano, `docker stats` (CPU, memória, I/O, rede) e `pg_stat_activity` (conexões e esperas por locks, inclusive advisory locks), e conta eventos sem publicação e publicados sem recibo. Registra fase no início/fim da amostra, duração e eventuais erros. O intervalo alvo é 2 s, limitado pelo tempo dos comandos, com até 1000 amostras. Fases curtas podem não ser amostradas. A coleta tem custo próprio, não mede diretamente a espera no pool Hikari e não constitui perfil contínuo. Use um diagnóstico separado das comparações principais. Erros de coleta ficam registrados e não reprovam sozinhos as verificações funcionais.
 
-O objetivo é demonstrar resiliência e medir a recuperação sem comprometer consistência. A configuração nova foi validada pela equipe em cinco execuções, incluindo 15.000 POSTs com 32 e 256 workers. A curva planejada não foi executada em condições totalmente idênticas nem com repetições suficientes para afirmar um limite absoluto. Consulte os [resultados consolidados](resultados-benchmark-n3.md) para os valores medidos e limitações. Não é necessário executar novos testes extremos antes da entrega.
+O objetivo é demonstrar resiliência e medir a recuperação sem comprometer consistência. A configuração nova foi validada pela equipe em cinco execuções, incluindo 15.000 POSTs com 32 e 256 workers. As execuções realizadas variam em volume e monitoramento, sem repetições suficientes para afirmar um limite absoluto. Consulte os [resultados consolidados](resultados-benchmark-n3.md) para os valores medidos e limitações.

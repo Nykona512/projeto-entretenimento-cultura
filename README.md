@@ -1,6 +1,6 @@
 # Sistema de Ingressos de Cinema
 
-Projeto Final (N3) da disciplina de Backend — Engenharia de Software, SATC, 2026.2. Professor: Daniel Plácido.
+Projeto Final (N3) da disciplina de Backend — Engenharia de Software, SATC, 2026.2.
 
 ## 1. Descrição e integrantes
 
@@ -51,7 +51,7 @@ A lotação total também é validada. Compras e alterações de ingressos só s
 - Broker de nó único, sem garantia de alta disponibilidade, entrega exatamente uma vez ou latência máxima. Falhas persistentes no consumo podem levar mensagens à DLQ; o reprocessamento é manual. Eventos e recibos não têm política automática de retenção.
 - Um lock transacional compartilhado serializa escritas do domínio e do consumidor para preservar integridade; privilegia consistência em detrimento do paralelismo. Os benchmarks locais mostram contenção recorrente e crescimento de latência em concorrência elevada; não estabelecem capacidade sustentável de produção.
 - Credenciais e portas são locais de desenvolvimento. As datas do domínio usam `LocalDateTime`, sem fuso explícito; `atualizadoEm` das estatísticas é um instante UTC.
-- A suíte automatizada é de integração HTTP/Docker, não de testes unitários JUnit; não pretende comprovar a carta C2.
+- A suíte automatizada é de integração HTTP/Docker, não de testes unitários JUnit.
 
 ## 5. Entidades e arquitetura
 
@@ -348,14 +348,14 @@ Eventos são registrados na criação e alterações efetivas de sessões, compr
 
 ## 10. Documentação e validação
 
-O grupo relatou aprovação dos testes executados da suíte integrada da Etapa 7 em seu ambiente local. O log completo, a opção `--recriar` e o teste em clone limpo não foram confirmados separadamente neste registro; a publicação da versão final no GitHub e a apresentação ainda devem ser conferidas pela equipe.
+A equipe confirmou a execução bem-sucedida dos testes integrados e da mensageria em dois computadores. Os [resultados consolidados](docs/resultados-benchmark-n3.md) registram oito benchmarks IPv4 aprovados, com 43.800 tentativas de compra e recuperação de 14.600 eventos pendentes após indisponibilidade do broker.
 
 | Documento | Conteúdo |
 |---|---|
 | [Modelo de domínio](docs/modelo-de-dominio.md) | Entidades, cardinalidades, tabelas técnicas e migrations |
 | [Arquitetura](docs/arquitetura.md) | Camadas, containers, topologia, transações e fluxo de falhas |
 | [Contrato da API](docs/contrato-da-api.md) | DTOs, parâmetros, exemplos, restrições e estados |
-| [Plano da Carta](docs/plano-da-carta.md) | Planejamento original da N3 |
+| [Implementação das cartas-desafio](docs/plano-da-carta.md) | Infraestrutura, mensageria e critérios de verificação |
 | [Autoavaliação da N3](docs/autoavaliacao-n3.md) | Rubrica e evidências, sem atribuição de nota oficial |
 | [Autoavaliação da Etapa 1](docs/autoavaliacao.md) | Registro histórico da N2 |
 | [Testes da etapa 3](docs/testes-etapa3.md) | CRUD, filtros e regras |

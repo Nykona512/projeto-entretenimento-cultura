@@ -1,6 +1,6 @@
 # Carga e robustez — carta secreta C★
 
-O enunciado exige mensageria real, consumer assíncrono e resposta da API mesmo durante atrasos ou falhas do broker. Não estabelece uma meta numérica de throughput. Este roteiro mede o comportamento, sem declarar capacidade máxima ou garantia de SLA.
+O teste verifica mensageria real, consumo assíncrono e resposta da API mesmo durante atrasos ou falhas do broker. Mede o comportamento observado, sem estabelecer meta numérica de throughput, capacidade máxima ou garantia de SLA.
 
 ## Preparação
 
@@ -39,7 +39,7 @@ Injeta uma mensagem com ID existente e sessão incompatível. Espera a fila de e
 
 Cada fase imprime um objeto JSON com duração, requisições/s, distribuição dos códigos HTTP e latência p50/p95/p99/máxima (ms, método nearest-rank). A latência começa quando um worker inicia o POST e termina após receber a resposta; não inclui a espera por worker livre. O throughput inclui sucessos e rejeições esperadas. É uma carga em lote com concorrência limitada, não um teste de soak nem uma garantia de capacidade máxima. O tempo de recuperação inclui `docker compose start rabbitmq`, retomada e drenagem até confirmação dos eventos da sessão. O relatório opcional salva os resultados coletados, inclusive configuração do Outbox no container, requisições executadas e não enviadas, e amostras de diagnóstico se `--monitorar` for informado; use um nome diferente por execução. O teste aguarda publicação e recibos globais antes de iniciar e após a limpeza de uma execução aprovada. Se houver evento válido sem recibo na DLQ, investigue-o antes de repetir. Veja [benchmark e ajustes do Outbox](benchmark-n3.md).
 
-Registre o hardware, recursos do Docker Desktop, data, parâmetros e resultados reais. Compare latências e tempos de recuperação sem inventar metas do professor. Se o timeout for insuficiente, examine o backlog e os logs antes de aumentar o prazo. O lock global, a confirmação individual do producer, o tamanho e intervalo configuráveis dos lotes e o recálculo da projeção limitam o paralelismo. Não aumente threads do consumer indiscriminadamente: o lock ainda serializa as escritas.
+Registre o hardware, recursos do Docker Desktop, data, parâmetros e resultados reais. Compare latências e tempos de recuperação nas mesmas condições de carga. Se o timeout for insuficiente, examine o backlog e os logs antes de aumentar o timeout. O lock global, a confirmação individual do producer, o tamanho e intervalo configuráveis dos lotes e o recálculo da projeção limitam o paralelismo. Não aumente threads do consumer indiscriminadamente: o lock ainda serializa as escritas.
 
 ## Inspeção durante a demonstração
 
@@ -53,4 +53,4 @@ O painel em `http://localhost:15672` (cinema / cinema-local) mostra a fila, cons
 
 ## Limites da garantia
 
-O padrão Outbox evita que uma compra confirmada dependa da comunicação com RabbitMQ e admite reentregas. A deduplicação protege a projeção, não fornece idempotência de POST HTTP. Não há alta disponibilidade do PostgreSQL/RabbitMQ, garantia de processamento exatamente uma vez, proteção contra remoção de volumes, nem reprocessamento automático de falhas definitivas da DLQ. O teste não simula falha física de disco ou perda total de dados. A carta é demonstrada por evidências reais; a avaliação final cabe ao professor.
+O padrão Outbox evita que uma compra confirmada dependa da comunicação com RabbitMQ e admite reentregas. A deduplicação protege a projeção, não fornece idempotência de POST HTTP. Não há alta disponibilidade do PostgreSQL/RabbitMQ, garantia de processamento exatamente uma vez, proteção contra remoção de volumes, nem reprocessamento automático de falhas definitivas da DLQ. O teste não simula falha física de disco ou perda total de dados. Consulte os [resultados consolidados](resultados-benchmark-n3.md) e as evidências de execução.

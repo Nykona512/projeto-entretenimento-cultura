@@ -20,4 +20,4 @@ O teste usa a API HTTP real e registros com prefixo aleatório, em sessões futu
 
 ## Limites da validação
 
-O script é uma ferramenta de regressão HTTP, não substitui a compilação Maven, o startup do Spring/Hibernate ou uma suíte JUnit. Os resultados de execução devem ser registrados pelo grupo após o teste local. Nenhum dado da migration V1 foi alterado nesta etapa.
+O script é uma ferramenta de regressão HTTP, não substitui a compilação Maven, o startup do Spring/Hibernate ou uma suíte JUnit. A suíte integrada reúne os casos funcionais com as verificações de mensageria e persistência; consulte [testes integrados](testes-etapa7.md).

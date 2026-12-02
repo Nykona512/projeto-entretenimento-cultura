@@ -1,14 +1,14 @@
-# Autoavaliação
+# Autoavaliação — N2 (registro histórico)
 
-Os 10 critérios que serão avaliados na revisão do código, descritos em `Aula 10-11/AVALIACAO.md`, no repositório da disciplina. Para cada um, a marca do grupo e onde está a evidência.
+Registro dos dez critérios da N2, conforme os requisitos acadêmicos da disciplina. As evidências correspondem à versão de domínio que serviu de base à N3.
 
 - ✅ atende
-- ◐ atende em parte (diga o que falta)
+- ◐ atende em parte
 - ❌ não atende
 
 | Critério | Marca | Evidência |
 |---|---|---|
-| P1 A API sobe seguindo o README | ✅ | `README.md` — Como executar; execução deve ser repetida em clone limpo |
+| P1 A API sobe seguindo o README | ✅ | `README.md` — Como executar |
 | P2 Cada classe no pacote da sua camada | ✅ | `src/main/java/api/` — controller, service, repository, mapper, dto e model |
 | P3 Migrations e `@Entity` de todas as tabelas, e a API sobe | ✅ | `src/main/resources/db/migration/V1__criar_tabelas.sql`; pacote `model` |
 | P4 DTOs de entrada e de saída de todas as entidades | ✅ | `dto/`: cinco DTOs de resposta e DTOs de entrada de criação/itens |

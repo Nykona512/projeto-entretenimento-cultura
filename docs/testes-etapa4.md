@@ -1,8 +1,6 @@
 # Testes da etapa 4 — Infraestrutura RabbitMQ
 
-> Roteiro histórico da etapa 4. A partir da etapa 5, o producer e o consumer estão ativos; consulte [testes da etapa 5](testes-etapa5.md) para o fluxo completo. O número de consumidores da fila principal passa a ser pelo menos um após a inicialização.
-
-Esta etapa não implementa ainda o producer, o consumer ou o Transactional Outbox. Não publica mensagens de negócio e não altera o schema do banco. Os testes abaixo comprovam somente a topologia do broker, a conexão AMQP e a continuidade da API; o aceite da carta secreta exigirá também o fluxo completo na etapa seguinte.
+Este roteiro verifica a topologia do broker, a conexão AMQP e a continuidade da API. A implementação inclui producer, consumer e Transactional Outbox; consulte [testes de mensageria](testes-etapa5.md) para verificar o fluxo completo.
 
 ## 1. Inicialização e topologia
 
@@ -17,14 +15,14 @@ python scripts/testar_etapa4.py
 
 No Windows, use `py` no lugar de `python`, se necessário. O script espera a API e o RabbitMQ ficarem disponíveis, verifica as cinco rotas de listagem, o OpenAPI, a topologia e a presença de conexão AMQP, sem escrever dados. As credenciais e URLs padrão podem ser sobrescritas pelas variáveis `CINEMA_API_URL`, `CINEMA_RABBITMQ_URL`, `CINEMA_RABBITMQ_USER` e `CINEMA_RABBITMQ_PASSWORD`.
 
-Painel: <http://localhost:15672>, usuário `cinema`, senha `cinema-local` (somente desenvolvimento). Em **Queues and Streams**, devem aparecer duas filas duráveis; em **Exchanges**, as duas exchanges diretas e seus bindings. O número de consumers das filas próprias pode ser zero: ainda não há consumidor de negócio. Não publique mensagens de teste manualmente nessas filas, pois o futuro consumer espera um contrato definido.
+Painel: <http://localhost:15672>, usuário `cinema`, senha `cinema-local` (somente desenvolvimento). Em **Queues and Streams**, devem aparecer duas filas duráveis; em **Exchanges**, as duas exchanges diretas e seus bindings. Após a inicialização do listener, a fila principal possui pelo menos um consumidor. A DLQ não possui consumidor automático. Não publique mensagens manualmente nas filas de negócio: o consumer valida um contrato específico.
 
 | Exchange | Routing key | Fila |
 |---|---|---|
 | `cinema.eventos` | `sessao.estatisticas.atualizar` | `cinema.sessoes.estatisticas` |
 | `cinema.eventos.erros` | `sessao.estatisticas.erro` | `cinema.sessoes.estatisticas.erros` |
 
-A segunda fila é a DLQ (destino de mensagens rejeitadas sem requeue). Ela será usada quando o tratamento de falhas do consumer for implementado. Durabilidade da fila não substitui mensagens persistentes e confirmação de publicação; isso será implementado pelo producer. A infraestrutura local usa um único nó, não um cluster de alta disponibilidade.
+A segunda fila é a DLQ (destino de mensagens rejeitadas sem requeue). O tratamento de falhas do consumer encaminha mensagens rejeitadas a essa fila. O producer utiliza mensagens persistentes e confirmação de publicação, além da durabilidade da fila. A infraestrutura local usa um único nó, não um cluster de alta disponibilidade.
 
 ```bash
 docker compose logs --tail=100 api
@@ -58,16 +56,16 @@ docker compose start rabbitmq
 python scripts/testar_etapa4.py
 ```
 
-Não reinicie a API nesse passo: o script deve voltar a confirmar a topologia e a conexão. O volume `rabbitmq_data` e o hostname estável preservam o estado do broker entre recriações normais. Para confirmar que o código anterior permanece funcionando também com o broker ligado, execute novamente `python scripts/testar_etapa3.py`.
+Não reinicie a API nesse passo: o script deve voltar a confirmar a topologia e a conexão. O volume `rabbitmq_data` e o hostname estável preservam o estado do broker entre recriações normais. Para confirmar que as operações de negócio continuam funcionando também com o broker ligado, execute novamente `python scripts/testar_etapa3.py`.
 
 Não use `docker compose down -v`: apaga ambos os volumes, inclusive os dados do cinema. Se ocorrer falha, preserve os volumes e consulte `docker compose logs --tail=150 api rabbitmq`.
 
 ## 4. Resultado esperado
 
-- [ ] Compose sobe API, PostgreSQL e RabbitMQ.
-- [ ] Script confirma conexão e topologia real no RabbitMQ.
-- [ ] CRUD e regras da etapa 3 continuam funcionando com broker ligado e desligado.
-- [ ] API consegue reiniciar enquanto o RabbitMQ está parado.
-- [ ] RabbitMQ volta a aceitar conexão sem reiniciar a API.
+- Compose sobe API, PostgreSQL e RabbitMQ.
+- Script confirma conexão e topologia real no RabbitMQ.
+- CRUD e regras da etapa 3 continuam funcionando com broker ligado e desligado.
+- API consegue reiniciar enquanto o RabbitMQ está parado.
+- RabbitMQ volta a aceitar conexão sem reiniciar a API.
 
-O teste de eventos de negócio, publicação confirmada, reentrega, persistência do Outbox e atualização de estatísticas será feito após a implementação dessas funcionalidades.
+Os testes de eventos de negócio, publicação confirmada, reentrega, persistência do Outbox e atualização de estatísticas estão descritos nos [testes de mensageria](testes-etapa5.md) e [estatísticas](testes-etapa6.md).

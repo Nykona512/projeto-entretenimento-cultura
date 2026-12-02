@@ -1,6 +1,6 @@
 # Testes — Etapa 6: aplicação prática
 
-A rota `GET /sessoes/{id}/estatisticas` torna observável o processamento assíncrono da carta secreta. Não há migrations nem novas dependências nesta etapa. A importação de `MessageListenerContainer` corrigida após o teste da etapa 5 está incorporada.
+A rota `GET /sessoes/{id}/estatisticas` torna observável o processamento assíncrono da carta secreta. A consulta utiliza a projeção persistida e expõe os estados de consistência eventual.
 
 ## Preparação e regressão
 

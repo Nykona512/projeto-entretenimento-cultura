@@ -1,8 +1,7 @@
-# Plano da Carta — Projeto Final (N3)
+# Cartas-desafio — implementação
 
 **Projeto:** Sistema de Ingressos de Cinema  
-**Disciplina:** Backend — Engenharia de Software (SATC, 2026.2)  
-**Professor:** Daniel Plácido
+**Disciplina:** Backend — Engenharia de Software (SATC, 2026.2)
 
 ## 1. Integrantes
 
@@ -10,37 +9,33 @@
 - João Victor
 - Victor Valentim Brignoli
 
-## 2. Cartas e objetivo
+## 2. Cartas e aplicação prática
 
-**Carta sorteada:** C5 — 📦 Arca (Aula 16: Infraestrutura).
+**C5 — Arca (infraestrutura).** O `Dockerfile` multi-stage compila e executa a aplicação com Java 21. O `docker-compose.yml` inicia API, PostgreSQL e RabbitMQ com `docker compose up`, sem compilação manual. Os volumes preservam os dados, e o Flyway aplica as migrations automaticamente.
 
-O objetivo é containerizar a API Spring Boot, mantendo a persistência em PostgreSQL e as regras de negócio da Etapa 1. Será criado um `Dockerfile` multi-stage para compilar e executar a aplicação com Java 21. O `docker-compose.yml` será ampliado para iniciar a API e o banco de dados com o comando `docker compose up`, sem compilação manual, preservando os dados em volume e executando as migrations do Flyway automaticamente.
+**C★ — Mensageiro Interestelar (mensageria).** RabbitMQ funciona como broker real. As operações que afetam as estatísticas registram eventos no Transactional Outbox, dentro da transação de negócio. Um producer agendado publica os eventos com confirmação; um consumer assíncrono recalcula as estatísticas a partir dos dados persistidos. A API registra compras válidas mesmo com o broker indisponível, desde que o PostgreSQL esteja disponível. Producer e consumer são componentes distintos na mesma JVM.
 
-**Carta adicional:** C★ — 🚀 Mensageiro Interestelar (carta secreta).
+**Aplicação prática: Processamento em Tempo Real.** A projeção de vendas e ocupação possui consistência eventual, sem garantia de latência fixa. Utiliza as entidades de negócio existentes.
 
-Será utilizado RabbitMQ como broker real, também executado pelo Docker Compose. Após uma compra válida, um producer publicará um evento de compra registrada. Um consumer independente da requisição HTTP processará o evento de forma assíncrona, atualizando estatísticas de venda e ocupação das sessões. O registro da compra continuará disponível mesmo quando o broker estiver indisponível.
+## 3. Integração ao domínio
 
-**Aplicação prática escolhida:** Processamento em Tempo Real, por meio do consumo assíncrono dos eventos de compra. As estatísticas utilizarão os dados das entidades existentes, sem introduzir novas entidades de negócio apenas para atender à aplicação prática.
-
-## 3. Entidades e rotas afetadas
-
-| Entidade | Rotas | Impacto previsto |
+| Entidade | Rotas | Responsabilidade |
 |---|---|---|
-| `Filme` | `/filmes` | Execução em container; adequação do CRUD e da listagem. |
-| `Sala` | `/salas` | Execução em container; adequação do CRUD e da listagem, preservando a capacidade das salas. |
-| `Sessao` | `/sessoes` | Adequação do CRUD e da listagem; origem dos dados de ocupação e referência das estatísticas. |
-| `Pedido` | `POST /pedidos`, `/pedidos/{id}` e listagem prevista | Registro transacional da compra e do evento pendente; consulta e adequação do CRUD. |
-| `Ingresso` | `/ingressos` | Emissão associada ao pedido; origem dos dados de vendas; adequação das operações do Service e da listagem. |
+| `Filme` | `/filmes` | CRUD e duração utilizada na programação. |
+| `Sala` | `/salas` | CRUD e capacidade utilizada na lotação. |
+| `Sessao` | `/sessoes` | CRUD, horários, preços e referência da projeção. |
+| `Pedido` | `/pedidos` | CRUD, registro transacional da compra e eventos associados. |
+| `Ingresso` | `/ingressos` | CRUD, emissão associada ao pedido e dados de venda. |
 
-Será disponibilizada a rota proposta `GET /sessoes/{id}/estatisticas`, com quantidade de ingressos vendidos, quantidade de inteiras e meias, receita e ocupação da sessão. As estatísticas serão eventualmente consistentes; a disponibilidade de ingressos continuará sendo validada diretamente no banco de dados.
+A rota `GET /sessoes/{id}/estatisticas` disponibiliza quantidade de ingressos vendidos, inteiras e meias, disponibilidade, receita e ocupação. A disponibilidade para compra é validada diretamente no banco de dados, não pela projeção assíncrona.
 
-As regras R1 (cota de 40% de meias e preço de 50% da inteira), R2 (ausência de sobreposição de sessões, incluindo 20 minutos de limpeza) e R3 (até seis ingressos por pedido) serão preservadas. Alterações e exclusões não poderão contornar essas regras; quando afetarem as estatísticas, também deverão provocar sua atualização assíncrona.
+As regras R1 (cota de 40% de meias e preço de 50% da inteira), R2 (ausência de sobreposição de sessões, incluindo 20 minutos de limpeza) e R3 (1 a 6 ingressos da mesma sessão por pedido) são aplicadas também às alterações e exclusões pertinentes. As operações que afetam as estatísticas registram eventos na mesma transação.
 
 ## 4. Dependências e infraestrutura
 
-Para a C5, não será necessária uma nova dependência Maven: serão utilizados o Maven 3.9.12 (mesma versão do Maven Wrapper) na imagem de build, o plugin Spring Boot existente e imagens Docker compatíveis com Java 21 e PostgreSQL 16. O Maven Wrapper permanece disponível para execução local.
+O build utiliza Maven 3.9.12 e Java 21. O Maven Wrapper também permite a execução local. O Compose utiliza PostgreSQL 16 e RabbitMQ; as configurações de conexão possuem valores de desenvolvimento e podem ser sobrescritas por variáveis de ambiente.
 
-Para a carta secreta, será adicionada ao `pom.xml` a dependência abaixo, com versão gerenciada pelo Spring Boot:
+A dependência de mensageria está no `pom.xml`, com versão gerenciada pelo Spring Boot:
 
 ```xml
 <dependency>
@@ -49,23 +44,23 @@ Para a carta secreta, será adicionada ao `pom.xml` a dependência abaixo, com v
 </dependency>
 ```
 
-Também serão utilizados o agendamento do Spring para publicação periódica e o PostgreSQL/Flyway já existentes. O padrão Transactional Outbox será implementado com uma tabela técnica de eventos pendentes, não como uma nova entidade do domínio. O Docker Compose terá os serviços `api`, `postgres` e `rabbitmq`; as configurações de conexão terão valores locais de desenvolvimento e poderão ser sobrescritas por variáveis de ambiente.
+O agendamento do Spring coordena a publicação periódica. O Outbox, os recibos e a projeção são tabelas técnicas gerenciadas pelo Flyway, sem acrescentar entidades JPA de negócio.
 
-## 5. Principais riscos técnicos
+## 5. Decisões técnicas
 
-- **Indisponibilidade do RabbitMQ:** salvar a compra e o evento pendente na mesma transação do PostgreSQL. Um publisher agendado, separado da requisição, tentará enviar os eventos com timeout limitado e confirmação de publicação pelo broker. Eventos sem confirmação permanecerão pendentes para nova tentativa.
-- **Mensagens duplicadas ou fora de ordem:** o consumer deverá ser idempotente e atualizar as estatísticas a partir dos dados persistidos, sem somar valores novamente a cada reentrega. A fila será durável e a mensagem será confirmada após o processamento bem-sucedido.
-- **Inicialização dos containers:** configurar o endereço interno do PostgreSQL, o healthcheck do banco e a dependência de inicialização da API em relação ao banco. O RabbitMQ não deverá ser uma condição obrigatória para a API continuar operando.
-- **Integridade do domínio:** manter a validação síncrona de capacidade, cota, horários e limite de ingressos, inclusive ao ampliar o CRUD. Não utilizar estatísticas assíncronas para autorizar compras.
+- **Indisponibilidade do RabbitMQ:** compra e evento são persistidos atomicamente no PostgreSQL. O producer realiza novas tentativas sem bloquear a requisição HTTP.
+- **Reentregas:** o consumer usa o ID do evento para deduplicar e recalcula a projeção com os dados atuais; recibo e projeção são gravados atomicamente. Filas duráveis, mensagens persistentes e confirmações AMQP protegem o fluxo nos cenários testados.
+- **Inicialização:** a API depende do healthcheck do banco; a conexão com o RabbitMQ e a inicialização do listener são gerenciadas em segundo plano.
+- **Integridade:** validações síncronas e lock transacional global protegem a lotação, cota, horários e demais regras. O lock limita o paralelismo das escritas.
 
-## 6. Critérios de verificação
+## 6. Evidências e reprodução
 
-- [ ] Executar `docker compose up` em uma cópia limpa do repositório e acessar o Swagger da API.
-- [ ] Cadastrar filme, sala e sessão; registrar e consultar um pedido persistido no PostgreSQL.
-- [ ] Comprovar a publicação no RabbitMQ e o consumo assíncrono, verificando as estatísticas da sessão.
-- [ ] Interromper o RabbitMQ, efetuar uma compra válida e verificar a resposta HTTP 201 sem aguardar o broker.
-- [ ] Reiniciar o RabbitMQ e verificar o envio dos eventos pendentes e a atualização correta das estatísticas, inclusive em caso de reentrega.
-- [ ] Verificar o CRUD, os relacionamentos JPA, a paginação, a ordenação, os filtros e as regras R1, R2 e R3.
-- [ ] Atualizar o README, o contrato da API e o modelo de domínio conforme a implementação final.
+| Verificação | Referência |
+|---|---|
+| Inicialização da stack e contrato HTTP | [Validação integrada](testes-etapa7.md) |
+| CRUD, filtros, ordenação e regras | [Testes funcionais](testes-etapa3.md) |
+| Publicação, consumo, falha e recuperação | [Testes de mensageria](testes-etapa5.md) |
+| Projeção e consistência eventual | [Testes de estatísticas](testes-etapa6.md) |
+| Concorrência, recuperação e otimização | [Resultados consolidados](resultados-benchmark-n3.md) |
 
-**Referência:** [Enunciado do Projeto Final (N3)](https://github.com/placidodaniel/backend-aulas-satc/blob/main/Projeto%20Final/projeto-final.md).
+A equipe confirmou o funcionamento dos testes integrados e da mensageria em dois computadores. Os resultados de desempenho estão disponíveis nos [relatórios JSON](evidencias-n3/README.md). Consulte também o [README](../README.md), o [contrato da API](contrato-da-api.md) e a [arquitetura](arquitetura.md).

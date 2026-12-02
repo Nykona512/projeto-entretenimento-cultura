@@ -8,15 +8,15 @@ Referência: [enunciado oficial da N3](https://github.com/placidodaniel/backend-
 
 ## 1. Rubrica geral
 
-| Critério | Peso máximo | Autoavaliação proposta e evidências |
+| Critério | Peso máximo | Evidências técnicas |
 |---|---:|---|
-| Criatividade | 2,0 | Evidência compatível com Excelente: estatísticas assíncronas de receita, ocupação e tipos de ingresso, ligadas a compras, alterações e cancelamentos reais; regras R1–R3 específicas de cinema. `api/mensageria`, `SessaoEstatisticasService`, `testar_etapa5.py`, `testar_etapa6.py`. |
-| Tema e aplicação | 1,0 | Evidência compatível com Excelente: cinco entidades do domínio Entretenimento e Cultura, com aplicação de processamento de eventos baseada nos seus dados reais. `api/model`, migrations e [modelo de domínio](modelo-de-dominio.md). |
-| Código | 1,0 | Evidência compatível com Excelente: cinco Services com CRUD e Controllers delegando regras, Repositories, DTOs, Mappers e tratamento de erros. `src/main/java/api/`; [contrato](contrato-da-api.md). A qualidade final depende da revisão do professor. |
-| Documentação | 2,0 | Evidência compatível com Excelente: nove itens do checklist no [README](../README.md), exemplos das 26 operações, diagramas e instruções reproduzíveis. Conferir a renderização e a publicação no GitHub. |
-| Apresentação | 2,0 | Pendente: precisa ocorrer ao vivo, com todos os integrantes, demonstração da carta sorteada e demais itens obrigatórios dentro do tempo. Nenhuma nota antecipada. |
-| Carta C5 — Arca | 2,0 | Evidência compatível com Excelente: build multi-stage, API e PostgreSQL na stack, inicialização por `docker compose up`. Código em `Dockerfile` e `docker-compose.yml`; funcionamento local relatado pelo grupo. Clone limpo ainda a confirmar. |
-| Extra — C★ Mensageiro Interestelar | +2,0 | Bônus máximo pretendido: broker real, producer, consumer assíncrono e compra durante indisponibilidade. `api/mensageria`, `RabbitMqConfig`, V2, testes 5–7. A aceitação final depende da comprovação ao professor. |
+| Criatividade | 2,0 | Estatísticas assíncronas de receita, ocupação e tipos de ingresso, ligadas a compras, alterações e cancelamentos reais; regras R1–R3 específicas de cinema. `api/mensageria`, `SessaoEstatisticasService`, `testar_etapa5.py`, `testar_etapa6.py`. |
+| Tema e aplicação | 1,0 | Cinco entidades do domínio Entretenimento e Cultura, com aplicação de processamento de eventos baseada nos seus dados reais. `api/model`, migrations e [modelo de domínio](modelo-de-dominio.md). |
+| Código | 1,0 | Cinco Services com CRUD e Controllers delegando regras, Repositories, DTOs, Mappers e tratamento de erros. `src/main/java/api/`; [contrato](contrato-da-api.md). |
+| Documentação | 2,0 | Nove itens do checklist no [README](../README.md), exemplos das 26 operações, diagramas e instruções reproduzíveis. |
+| Apresentação | 2,0 | [Slides técnicos](slides-n3.pdf), exemplos REST e roteiros reproduzíveis de demonstração. A autoavaliação técnica não atribui nota à exposição oral. |
+| Carta C5 — Arca | 2,0 | Build multi-stage, API e PostgreSQL na stack, inicialização por `docker compose up`. Código em `Dockerfile` e `docker-compose.yml`; funcionamento confirmado pela equipe em dois computadores. |
+| Extra — C★ Mensageiro Interestelar | +2,0 | Broker real, producer, consumer assíncrono e compra durante indisponibilidade. `api/mensageria`, `RabbitMqConfig`, V2, testes 5–7. |
 
 A nota regular tem máximo de 10,0. O extra pode acrescentar até 2,0, sem elevar a nota final acima de 10,0. Não se acumula com outros extras. Não se reivindica outra carta nem deploy em produção.
 
@@ -47,21 +47,10 @@ Integração ao domínio: a C5 empacota o sistema inteiro. A carta secreta usa d
 | Execução local | Seção 8 |
 | Carta sorteada e implementação | Seção 9 (inclui também a secreta) |
 
-## 4. Estado da validação
+## 4. Validação técnica
 
-O grupo informou que a suíte da Etapa 7 passou no ambiente local em 30/11/2026, após também confirmar as etapas anteriores. Este registro não equivale a log de execução anexado. Não foi confirmada separadamente a utilização de `--recriar`, nem a execução em clone limpo ou a publicação final.
+A suíte integrada e os testes de mensageria foram executados com sucesso pela equipe em dois computadores. Os resultados quantitativos dos benchmarks estão documentados nos [relatórios de desempenho](evidencias-n3/README.md).
 
-Antes de entregar:
+A revisão de robustez acrescentou índices (V3), ajuste do log SQL e um [teste de carga e recuperação](testes-carga-n3.md). Os oito testes IPv4 foram aprovados, totalizando 43.800 tentativas e 14.600 eventos pendentes recuperados. O teste final de 15.000 tentativas com 256 workers aprovou as verificações e terminou com backlog zero. Ver [resultados consolidados](resultados-benchmark-n3.md).
 
-- [ ] Verificar a opção `--recriar` da suíte integrada, se ainda não foi executada.
-- [ ] Testar o comando único em ambiente limpo (preferencialmente no computador de outro integrante).
-- [ ] Conferir se o repositório público contém toda a versão final, incluindo o `application.properties` com valores locais.
-- [ ] Conferir diagramas Mermaid, links e exemplos renderizados no GitHub.
-- [ ] Guardar logs ou capturas reais da demonstração (sem forjar evidências).
-- [ ] Ensaiar a apresentação dentro dos 15 minutos, com participação dos três integrantes; demonstrar C5 e C★.
-
-A última versão do código não foi alterada pela revisão documental. A aprovação final é responsabilidade da avaliação docente.
-
-### Revisão de robustez
-
-A revisão final acrescentou índices (V3), ajuste do log SQL e um [teste de carga e recuperação](testes-carga-n3.md). Os oito testes IPv4 foram aprovados, totalizando 43.800 tentativas e 14.600 eventos pendentes recuperados. O teste final de 15.000 tentativas com 256 workers aprovou as verificações e terminou com backlog zero. Ver [resultados consolidados](resultados-benchmark-n3.md) e [evidências dos benchmarks](evidencias-n3/README.md). A aprovação do benchmark não substitui a demonstração ao vivo e não determina nota oficial.
+Os relatórios de carga comprovam os cenários registrados, não uma garantia de capacidade ilimitada ou de alta disponibilidade. Esta autoavaliação reúne evidências técnicas, sem atribuir uma nota oficial.

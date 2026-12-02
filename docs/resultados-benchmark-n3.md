@@ -55,7 +55,7 @@ Comparação com o teste de mesmo volume e 32 workers: a vazão agregada subiu d
 
 CPU Docker pode ultrapassar 100% quando utiliza múltiplos núcleos. Amostragem não é perfil contínuo, não mede diretamente espera no pool Hikari e termina antes da limpeza. Não há dados suficientes para afirmar ausência de saturação de CPU ou memória do host. No teste final, o pico observado de eventos sem publicação foi 5.000; de publicados sem recibo, 690. São máximos de amostras, não necessariamente simultâneos.
 
-**Diagnóstico:** contenção do advisory lock comprovada nas amostras. O lock global protege as regras do cinema e a consistência da projeção. Não se determinou a contribuição exata de cada componente para a latência nem a capacidade sustentável em produção. O consumer e o producer podem acumular trabalho temporariamente; a recuperação foi completa nos cenários testados. A recomendação é preservar o código atual para a entrega. Uma evolução futura poderia explorar locks por sessão com ordem de aquisição e testes de transferências e operações multissessão.
+**Diagnóstico:** contenção do advisory lock comprovada nas amostras. O lock global protege as regras do cinema e a consistência da projeção. Não se determinou a contribuição exata de cada componente para a latência nem a capacidade sustentável em produção. O consumer e o producer podem acumular trabalho temporariamente; a recuperação foi completa nos cenários testados. A implementação mantém o lock global como decisão de consistência. Locks por sessão constituem uma alternativa arquitetural que exigiria ordem de aquisição definida e validação de transferências e operações multissessão.
 
 ## 6. Reprodutibilidade e limites
 
@@ -65,5 +65,5 @@ Ver [benchmark](benchmark-n3.md) e [teste de carga](testes-carga-n3.md). O últi
 python scripts/testar_carga_n3.py --requisicoes 5000 --concorrencia 256 --timeout 1800 --dlq --monitorar --relatorio carga-n3-extremo-final-5000-256.json
 ```
 
-Não é necessário reproduzir o teste extremo durante os 15 minutos de apresentação. O teste manipula a stack de desenvolvimento, reinicia a API, cria e limpa dados de negócio e mantém eventos/recibos e a mensagem inválida de teste na DLQ. Não use em produção. A aprovação comprova os casos verificados, não uma garantia de exatamente uma vez, alta disponibilidade, latência máxima, ausência universal de perda ou capacidade ilimitada. A nota final depende do professor.
+O teste manipula a stack de desenvolvimento, reinicia a API, cria e limpa dados de negócio e mantém eventos/recibos e a mensagem inválida de teste na DLQ. Não use em produção. A aprovação comprova os casos verificados, não uma garantia de exatamente uma vez, alta disponibilidade, latência máxima, ausência universal de perda ou capacidade ilimitada.
 

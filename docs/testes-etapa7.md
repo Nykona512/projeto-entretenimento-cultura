@@ -1,6 +1,6 @@
 # N3 — Validação integrada (etapa 7)
 
-Base: versão da etapa 6, incluindo a correção de importação de `MessageListenerContainer`. O grupo relatou funcionamento das etapas 2, 4, 5 e 6 e informou que os testes funcionais da etapa 3 passaram. Em 30/11/2026, o grupo informou que executou o teste da etapa 7 e que tudo passou no ambiente local. Não foram disponibilizados nesta revisão o log integral, a confirmação separada de `--recriar` ou o teste em clone limpo. Este documento registra o relato, não uma nova execução independente nem uma nota.
+A suíte integrada e os testes de mensageria foram executados com sucesso pela equipe em dois computadores. Os resultados quantitativos dos benchmarks estão documentados nos [relatórios de desempenho](evidencias-n3/README.md).
 
 ## 1. Matriz de verificação
 
@@ -48,7 +48,7 @@ O resultado esperado é `VALIDAÇÃO INTEGRADA N3 APROVADA (etapas 3–7).` com 
 
 ## 3. Teste em ambiente limpo (Windows PowerShell)
 
-Recomendado antes da entrega, depois de os arquivos da etapa 7 estarem no repositório. Se possível, outro integrante deve clonar o repositório público em uma nova pasta. Em máquina diferente, sem containers conflitantes, basta seguir `docker compose up -d` e executar a suíte. Na mesma máquina, use o procedimento abaixo para não tocar nos volumes originais.
+Este procedimento permite reproduzir os testes a partir de um clone do repositório, em um ambiente independente. Em máquina diferente, sem containers conflitantes, basta seguir `docker compose up -d` e executar a suíte. Na mesma máquina, use o procedimento abaixo para não tocar nos volumes originais.
 
 1. Na pasta do projeto habitual, encerre os containers com `docker compose down` **sem `-v`**. Encerre também a API pelo IntelliJ/Maven, se estiver ativa. O Compose tem nome padrão `projeto-final`, portas fixas e um nome fixo para o container PostgreSQL; dois ambientes não podem rodar simultaneamente sem alterar a configuração.
 2. Em uma pasta separada com o código completo, abra um novo PowerShell. Confira que não existem containers conflitantes (`docker ps`). Use um nome de projeto temporário e exclusivo, que separa os volumes. Não use um nome de projeto já existente.
@@ -73,5 +73,5 @@ try {
 }
 ```
 
-Use `python` no lugar de `py` se necessário. A primeira subida usa `up -d`, equivalente ao `up` exigido quanto à inicialização dos serviços (modo destacado). Os volumes temporários ficam preservados e podem ser inspecionados posteriormente; não são os volumes habituais. Volte à pasta e ao contexto Compose originais e execute `docker compose up -d` para retomar seu ambiente normal. Não execute `down -v` no ambiente habitual.
+Use `python` no lugar de `py` se necessário. A primeira subida usa `up -d`, equivalente ao `up` quanto à inicialização dos serviços (modo destacado). Os volumes temporários ficam preservados e podem ser inspecionados posteriormente; não são os volumes habituais. Volte à pasta e ao contexto Compose originais e execute `docker compose up -d` para retomar seu ambiente normal. Não execute `down -v` no ambiente habitual.
 
