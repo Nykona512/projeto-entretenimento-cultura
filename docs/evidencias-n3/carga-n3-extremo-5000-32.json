@@ -1,0 +1,69 @@
+{
+  "status": "APROVADO",
+  "tag": "N3-carga-b86d9779be84",
+  "fases": [
+    {
+      "fase": "broker ligado — disputa da lotação",
+      "requisicoes": 5000,
+      "concorrencia": 32,
+      "http": {
+        "201": 2500,
+        "400": 2500
+      },
+      "duracao_s": 35.759,
+      "executadas": 5000,
+      "nao_enviadas": 0,
+      "req_s": 139.83,
+      "p50_ms": 225.41,
+      "p95_ms": 460.03,
+      "p99_ms": 820.93,
+      "max_ms": 1013.5
+    },
+    {
+      "fase": "broker desligado — disputa da cota",
+      "requisicoes": 5000,
+      "concorrencia": 32,
+      "http": {
+        "201": 2000,
+        "400": 3000
+      },
+      "duracao_s": 50.961,
+      "executadas": 5000,
+      "nao_enviadas": 0,
+      "req_s": 98.11,
+      "p50_ms": 271.44,
+      "p95_ms": 557.21,
+      "p99_ms": 846.91,
+      "max_ms": 1187.43
+    },
+    {
+      "fase": "broker desligado — completar lotação",
+      "requisicoes": 5000,
+      "concorrencia": 32,
+      "http": {
+        "201": 3000,
+        "400": 2000
+      },
+      "duracao_s": 32.394,
+      "executadas": 5000,
+      "nao_enviadas": 0,
+      "req_s": 154.35,
+      "p50_ms": 254.0,
+      "p95_ms": 344.31,
+      "p99_ms": 369.85,
+      "max_ms": 420.19
+    }
+  ],
+  "inicio": "2026-11-30T21:14:37.981289",
+  "outbox": {
+    "lote": 100,
+    "intervalo_ms": 500
+  },
+  "api_url": "http://127.0.0.1:8080",
+  "requisicoes_por_fase": 5000,
+  "concorrencia": 32,
+  "recuperacao_s": 82.93,
+  "eventos_recuperados": 5000,
+  "dlq": "validada; mensagem de teste preservada; consumidor ativo",
+  "backlog_final": 0
+}

@@ -1,0 +1,2 @@
+# Preserva os bytes das evidências para conferência de SHA-256.
+/docs/evidencias-n3/carga-n3*.json -text

@@ -37,3 +37,13 @@ build/
 
 ### Mac OS ###
 .DS_Store
+
+### Python (scripts de teste) ###
+__pycache__/
+*.pyc
+
+# Relatórios locais de carga
+carga-n3*.json
+
+# Evidências oficiais documentadas
+!docs/evidencias-n3/carga-n3*.json

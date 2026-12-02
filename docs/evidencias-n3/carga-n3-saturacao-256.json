@@ -1,0 +1,2153 @@
+{
+  "status": "APROVADO",
+  "tag": "N3-carga-1ec5caff969a",
+  "fases": [
+    {
+      "fase": "broker ligado — disputa da lotação",
+      "requisicoes": 1000,
+      "concorrencia": 256,
+      "http": {
+        "201": 500,
+        "400": 500
+      },
+      "duracao_s": 9.173,
+      "executadas": 1000,
+      "nao_enviadas": 0,
+      "req_s": 109.02,
+      "p50_ms": 2310.47,
+      "p95_ms": 3538.77,
+      "p99_ms": 3665.8,
+      "max_ms": 3749.83
+    },
+    {
+      "fase": "broker desligado — disputa da cota",
+      "requisicoes": 1000,
+      "concorrencia": 256,
+      "http": {
+        "201": 400,
+        "400": 600
+      },
+      "duracao_s": 7.474,
+      "executadas": 1000,
+      "nao_enviadas": 0,
+      "req_s": 133.8,
+      "p50_ms": 1467.34,
+      "p95_ms": 2982.76,
+      "p99_ms": 3097.91,
+      "max_ms": 3132.19
+    },
+    {
+      "fase": "broker desligado — completar lotação",
+      "requisicoes": 1000,
+      "concorrencia": 256,
+      "http": {
+        "201": 600,
+        "400": 400
+      },
+      "duracao_s": 7.051,
+      "executadas": 1000,
+      "nao_enviadas": 0,
+      "req_s": 141.82,
+      "p50_ms": 1831.82,
+      "p95_ms": 2540.3,
+      "p99_ms": 2558.6,
+      "max_ms": 2565.36
+    }
+  ],
+  "inicio": "2026-11-30T21:25:05.706307",
+  "outbox": {
+    "lote": 100,
+    "intervalo_ms": 500
+  },
+  "api_url": "http://127.0.0.1:8080",
+  "requisicoes_por_fase": 1000,
+  "concorrencia": 256,
+  "recuperacao_s": 24.101,
+  "eventos_recuperados": 1000,
+  "dlq": "validada; mensagem de teste preservada; consumidor ativo",
+  "monitoramento": {
+    "amostras": [
+      {
+        "instante": "2026-11-30T21:25:06.507853",
+        "fase": "preparacao",
+        "postgres": {
+          "conexoes_cliente": 10,
+          "conexoes_ativas": 0,
+          "esperando_lock": 0,
+          "esperando_advisory_lock": 0,
+          "outbox_sem_publicacao": 1,
+          "publicados_sem_recibo": 0
+        },
+        "docker": [
+          {
+            "BlockIO": "0B / 0B",
+            "CPUPerc": "5.68%",
+            "MemPerc": "5.06%",
+            "MemUsage": "398.7MiB / 7.692GiB",
+            "Name": "projeto-final-api-1",
+            "NetIO": "5.96MB / 5.98MB",
+            "PIDs": "66"
+          },
+          {
+            "BlockIO": "24.6kB / 493MB",
+            "CPUPerc": "6.24%",
+            "MemPerc": "0.64%",
+            "MemUsage": "50.68MiB / 7.692GiB",
+            "Name": "projeto-final-postgres",
+            "NetIO": "62.5MB / 60.6MB",
+            "PIDs": "16"
+          },
+          {
+            "BlockIO": "0B / 184kB",
+            "CPUPerc": "240.47%",
+            "MemPerc": "2.67%",
+            "MemUsage": "210.4MiB / 7.692GiB",
+            "Name": "projeto-final-rabbitmq-1",
+            "NetIO": "1.24MB / 1.46MB",
+            "PIDs": "88"
+          }
+        ],
+        "fase_ao_final": "preparacao",
+        "duracao_coleta_s": 2.141
+      },
+      {
+        "instante": "2026-11-30T21:25:08.644178",
+        "fase": "preparacao",
+        "postgres": {
+          "conexoes_cliente": 10,
+          "conexoes_ativas": 0,
+          "esperando_lock": 0,
+          "esperando_advisory_lock": 0,
+          "outbox_sem_publicacao": 0,
+          "publicados_sem_recibo": 0
+        },
+        "docker": [
+          {
+            "BlockIO": "0B / 0B",
+            "CPUPerc": "409.60%",
+            "MemPerc": "5.96%",
+            "MemUsage": "469.3MiB / 7.692GiB",
+            "Name": "projeto-final-api-1",
+            "NetIO": "6.2MB / 6.17MB",
+            "PIDs": "259"
+          },
+          {
+            "BlockIO": "24.6kB / 493MB",
+            "CPUPerc": "28.30%",
+            "MemPerc": "0.70%",
+            "MemUsage": "54.92MiB / 7.692GiB",
+            "Name": "projeto-final-postgres",
+            "NetIO": "62.6MB / 60.7MB",
+            "PIDs": "16"
+          },
+          {
+            "BlockIO": "0B / 184kB",
+            "CPUPerc": "2.36%",
+            "MemPerc": "1.72%",
+            "MemUsage": "135.9MiB / 7.692GiB",
+            "Name": "projeto-final-rabbitmq-1",
+            "NetIO": "1.24MB / 1.46MB",
+            "PIDs": "45"
+          }
+        ],
+        "fase_ao_final": "compras_broker_ligado",
+        "duracao_coleta_s": 2.015
+      },
+      {
+        "instante": "2026-11-30T21:25:10.660090",
+        "fase": "compras_broker_ligado",
+        "postgres": {
+          "conexoes_cliente": 10,
+          "conexoes_ativas": 10,
+          "esperando_lock": 9,
+          "esperando_advisory_lock": 9,
+          "outbox_sem_publicacao": 56,
+          "publicados_sem_recibo": 0
+        },
+        "docker": [
+          {
+            "BlockIO": "0B / 0B",
+            "CPUPerc": "244.45%",
+            "MemPerc": "6.34%",
+            "MemUsage": "499.5MiB / 7.692GiB",
+            "Name": "projeto-final-api-1",
+            "NetIO": "6.53MB / 6.51MB",
+            "PIDs": "258"
+          },
+          {
+            "BlockIO": "24.6kB / 494MB",
+            "CPUPerc": "22.86%",
+            "MemPerc": "0.77%",
+            "MemUsage": "60.5MiB / 7.692GiB",
+            "Name": "projeto-final-postgres",
+            "NetIO": "62.9MB / 60.9MB",
+            "PIDs": "16"
+          },
+          {
+            "BlockIO": "0B / 184kB",
+            "CPUPerc": "1.31%",
+            "MemPerc": "1.73%",
+            "MemUsage": "136.4MiB / 7.692GiB",
+            "Name": "projeto-final-rabbitmq-1",
+            "NetIO": "1.25MB / 1.46MB",
+            "PIDs": "45"
+          }
+        ],
+        "fase_ao_final": "compras_broker_ligado",
+        "duracao_coleta_s": 2.032
+      },
+      {
+        "instante": "2026-11-30T21:25:12.690512",
+        "fase": "compras_broker_ligado",
+        "postgres": {
+          "conexoes_cliente": 10,
+          "conexoes_ativas": 10,
+          "esperando_lock": 9,
+          "esperando_advisory_lock": 9,
+          "outbox_sem_publicacao": 195,
+          "publicados_sem_recibo": 0
+        },
+        "docker": [
+          {
+            "BlockIO": "0B / 0B",
+            "CPUPerc": "183.56%",
+            "MemPerc": "6.38%",
+            "MemUsage": "502.5MiB / 7.692GiB",
+            "Name": "projeto-final-api-1",
+            "NetIO": "6.92MB / 6.91MB",
+            "PIDs": "258"
+          },
+          {
+            "BlockIO": "24.6kB / 496MB",
+            "CPUPerc": "20.65%",
+            "MemPerc": "0.72%",
+            "MemUsage": "56.52MiB / 7.692GiB",
+            "Name": "projeto-final-postgres",
+            "NetIO": "63.2MB / 61.2MB",
+            "PIDs": "16"
+          },
+          {
+            "BlockIO": "0B / 184kB",
+            "CPUPerc": "0.17%",
+            "MemPerc": "1.73%",
+            "MemUsage": "136.2MiB / 7.692GiB",
+            "Name": "projeto-final-rabbitmq-1",
+            "NetIO": "1.25MB / 1.47MB",
+            "PIDs": "45"
+          }
+        ],
+        "fase_ao_final": "compras_broker_ligado",
+        "duracao_coleta_s": 2.0
+      },
+      {
+        "instante": "2026-11-30T21:25:14.700212",
+        "fase": "compras_broker_ligado",
+        "postgres": {
+          "conexoes_cliente": 10,
+          "conexoes_ativas": 9,
+          "esperando_lock": 9,
+          "esperando_advisory_lock": 9,
+          "outbox_sem_publicacao": 353,
+          "publicados_sem_recibo": 0
+        },
+        "docker": [
+          {
+            "BlockIO": "0B / 0B",
+            "CPUPerc": "100.08%",
+            "MemPerc": "6.28%",
+            "MemUsage": "494.7MiB / 7.692GiB",
+            "Name": "projeto-final-api-1",
+            "NetIO": "7.29MB / 7.31MB",
+            "PIDs": "258"
+          },
+          {
+            "BlockIO": "24.6kB / 497MB",
+            "CPUPerc": "15.56%",
+            "MemPerc": "0.72%",
+            "MemUsage": "56.53MiB / 7.692GiB",
+            "Name": "projeto-final-postgres",
+            "NetIO": "63.5MB / 61.5MB",
+            "PIDs": "16"
+          },
+          {
+            "BlockIO": "0B / 184kB",
+            "CPUPerc": "0.17%",
+            "MemPerc": "1.73%",
+            "MemUsage": "136.2MiB / 7.692GiB",
+            "Name": "projeto-final-rabbitmq-1",
+            "NetIO": "1.25MB / 1.47MB",
+            "PIDs": "45"
+          }
+        ],
+        "fase_ao_final": "compras_broker_ligado",
+        "duracao_coleta_s": 2.015
+      },
+      {
+        "instante": "2026-11-30T21:25:16.712547",
+        "fase": "compras_broker_ligado",
+        "postgres": {
+          "conexoes_cliente": 10,
+          "conexoes_ativas": 10,
+          "esperando_lock": 9,
+          "esperando_advisory_lock": 9,
+          "outbox_sem_publicacao": 491,
+          "publicados_sem_recibo": 0
+        },
+        "docker": [
+          {
+            "BlockIO": "0B / 0B",
+            "CPUPerc": "228.72%",
+            "MemPerc": "6.34%",
+            "MemUsage": "499.2MiB / 7.692GiB",
+            "Name": "projeto-final-api-1",
+            "NetIO": "8.05MB / 8.18MB",
+            "PIDs": "257"
+          },
+          {
+            "BlockIO": "24.6kB / 497MB",
+            "CPUPerc": "39.12%",
+            "MemPerc": "0.73%",
+            "MemUsage": "57.62MiB / 7.692GiB",
+            "Name": "projeto-final-postgres",
+            "NetIO": "64MB / 62MB",
+            "PIDs": "16"
+          },
+          {
+            "BlockIO": "0B / 184kB",
+            "CPUPerc": "0.49%",
+            "MemPerc": "1.73%",
+            "MemUsage": "136.3MiB / 7.692GiB",
+            "Name": "projeto-final-rabbitmq-1",
+            "NetIO": "1.25MB / 1.47MB",
+            "PIDs": "45"
+          }
+        ],
+        "fase_ao_final": "compras_broker_ligado",
+        "duracao_coleta_s": 2.031
+      },
+      {
+        "instante": "2026-11-30T21:25:18.744798",
+        "fase": "compras_broker_ligado",
+        "postgres": {
+          "conexoes_cliente": 10,
+          "conexoes_ativas": 2,
+          "esperando_lock": 0,
+          "esperando_advisory_lock": 0,
+          "outbox_sem_publicacao": 464,
+          "publicados_sem_recibo": 6
+        },
+        "docker": [
+          {
+            "BlockIO": "0B / 0B",
+            "CPUPerc": "34.53%",
+            "MemPerc": "6.32%",
+            "MemUsage": "497.8MiB / 7.692GiB",
+            "Name": "projeto-final-api-1",
+            "NetIO": "8.31MB / 8.46MB",
+            "PIDs": "257"
+          },
+          {
+            "BlockIO": "24.6kB / 501MB",
+            "CPUPerc": "14.84%",
+            "MemPerc": "0.73%",
+            "MemUsage": "57.18MiB / 7.692GiB",
+            "Name": "projeto-final-postgres",
+            "NetIO": "64.2MB / 62.2MB",
+            "PIDs": "16"
+          },
+          {
+            "BlockIO": "0B / 184kB",
+            "CPUPerc": "271.63%",
+            "MemPerc": "2.73%",
+            "MemUsage": "215.3MiB / 7.692GiB",
+            "Name": "projeto-final-rabbitmq-1",
+            "NetIO": "1.34MB / 1.57MB",
+            "PIDs": "88"
+          }
+        ],
+        "fase_ao_final": "drenagem_broker_ligado",
+        "duracao_coleta_s": 2.0
+      },
+      {
+        "instante": "2026-11-30T21:25:20.748924",
+        "fase": "drenagem_broker_ligado",
+        "postgres": {
+          "conexoes_cliente": 10,
+          "conexoes_ativas": 0,
+          "esperando_lock": 0,
+          "esperando_advisory_lock": 0,
+          "outbox_sem_publicacao": 300,
+          "publicados_sem_recibo": 0
+        },
+        "docker": [
+          {
+            "BlockIO": "0B / 0B",
+            "CPUPerc": "43.08%",
+            "MemPerc": "6.39%",
+            "MemUsage": "503.2MiB / 7.692GiB",
+            "Name": "projeto-final-api-1",
+            "NetIO": "8.45MB / 8.61MB",
+            "PIDs": "257"
+          },
+          {
+            "BlockIO": "24.6kB / 502MB",
+            "CPUPerc": "13.41%",
+            "MemPerc": "0.77%",
+            "MemUsage": "61.04MiB / 7.692GiB",
+            "Name": "projeto-final-postgres",
+            "NetIO": "64.3MB / 62.3MB",
+            "PIDs": "22"
+          },
+          {
+            "BlockIO": "0B / 184kB",
+            "CPUPerc": "10.79%",
+            "MemPerc": "1.73%",
+            "MemUsage": "136.5MiB / 7.692GiB",
+            "Name": "projeto-final-rabbitmq-1",
+            "NetIO": "1.39MB / 1.63MB",
+            "PIDs": "45"
+          }
+        ],
+        "fase_ao_final": "drenagem_broker_ligado",
+        "duracao_coleta_s": 2.016
+      },
+      {
+        "instante": "2026-11-30T21:25:22.761394",
+        "fase": "drenagem_broker_ligado",
+        "postgres": {
+          "conexoes_cliente": 10,
+          "conexoes_ativas": 2,
+          "esperando_lock": 0,
+          "esperando_advisory_lock": 0,
+          "outbox_sem_publicacao": 191,
+          "publicados_sem_recibo": 1
+        },
+        "docker": [
+          {
+            "BlockIO": "0B / 0B",
+            "CPUPerc": "15.67%",
+            "MemPerc": "6.41%",
+            "MemUsage": "504.9MiB / 7.692GiB",
+            "Name": "projeto-final-api-1",
+            "NetIO": "8.67MB / 8.84MB",
+            "PIDs": "256"
+          },
+          {
+            "BlockIO": "24.6kB / 505MB",
+            "CPUPerc": "10.88%",
+            "MemPerc": "0.73%",
+            "MemUsage": "57.3MiB / 7.692GiB",
+            "Name": "projeto-final-postgres",
+            "NetIO": "64.4MB / 62.4MB",
+            "PIDs": "16"
+          },
+          {
+            "BlockIO": "0B / 184kB",
+            "CPUPerc": "10.04%",
+            "MemPerc": "1.73%",
+            "MemUsage": "136.5MiB / 7.692GiB",
+            "Name": "projeto-final-rabbitmq-1",
+            "NetIO": "1.47MB / 1.71MB",
+            "PIDs": "45"
+          }
+        ],
+        "fase_ao_final": "drenagem_broker_ligado",
+        "duracao_coleta_s": 2.016
+      },
+      {
+        "instante": "2026-11-30T21:25:24.777903",
+        "fase": "drenagem_broker_ligado",
+        "postgres": {
+          "conexoes_cliente": 10,
+          "conexoes_ativas": 2,
+          "esperando_lock": 0,
+          "esperando_advisory_lock": 0,
+          "outbox_sem_publicacao": 9,
+          "publicados_sem_recibo": 0
+        },
+        "docker": [
+          {
+            "BlockIO": "0B / 0B",
+            "CPUPerc": "1.63%",
+            "MemPerc": "6.32%",
+            "MemUsage": "497.6MiB / 7.692GiB",
+            "Name": "projeto-final-api-1",
+            "NetIO": "8.71MB / 8.88MB",
+            "PIDs": "242"
+          },
+          {
+            "BlockIO": "24.6kB / 506MB",
+            "CPUPerc": "0.22%",
+            "MemPerc": "0.73%",
+            "MemUsage": "57.15MiB / 7.692GiB",
+            "Name": "projeto-final-postgres",
+            "NetIO": "64.5MB / 62.4MB",
+            "PIDs": "16"
+          },
+          {
+            "BlockIO": "0B / 217kB",
+            "CPUPerc": "9.59%",
+            "MemPerc": "1.72%",
+            "MemUsage": "135.7MiB / 7.692GiB",
+            "Name": "projeto-final-rabbitmq-1",
+            "NetIO": "1.48MB / 1.73MB",
+            "PIDs": "42"
+          }
+        ],
+        "fase_ao_final": "drenagem_broker_ligado",
+        "duracao_coleta_s": 2.015
+      },
+      {
+        "instante": "2026-11-30T21:25:26.794570",
+        "fase": "drenagem_broker_ligado",
+        "postgres": {
+          "conexoes_cliente": 10,
+          "conexoes_ativas": 0,
+          "esperando_lock": 0,
+          "esperando_advisory_lock": 0,
+          "outbox_sem_publicacao": 0,
+          "publicados_sem_recibo": 0
+        },
+        "docker": [
+          {
+            "BlockIO": "0B / 0B",
+            "CPUPerc": "142.65%",
+            "MemPerc": "6.63%",
+            "MemUsage": "522.6MiB / 7.692GiB",
+            "Name": "projeto-final-api-1",
+            "NetIO": "8.91MB / 9.02MB",
+            "PIDs": "244"
+          },
+          {
+            "BlockIO": "24.6kB / 506MB",
+            "CPUPerc": "17.83%",
+            "MemPerc": "0.73%",
+            "MemUsage": "57.18MiB / 7.692GiB",
+            "Name": "projeto-final-postgres",
+            "NetIO": "64.5MB / 62.5MB",
+            "PIDs": "16"
+          },
+          {
+            "BlockIO": "0B / 0B",
+            "CPUPerc": "0.00%",
+            "MemPerc": "0.00%",
+            "MemUsage": "0B / 0B",
+            "Name": "projeto-final-rabbitmq-1",
+            "NetIO": "0B / 0B",
+            "PIDs": "0"
+          }
+        ],
+        "fase_ao_final": "compras_broker_desligado_cota",
+        "duracao_coleta_s": 2.032
+      },
+      {
+        "instante": "2026-11-30T21:25:28.816391",
+        "fase": "compras_broker_desligado_cota",
+        "postgres": {
+          "conexoes_cliente": 10,
+          "conexoes_ativas": 9,
+          "esperando_lock": 9,
+          "esperando_advisory_lock": 9,
+          "outbox_sem_publicacao": 51,
+          "publicados_sem_recibo": 0
+        },
+        "docker": [
+          {
+            "BlockIO": "0B / 0B",
+            "CPUPerc": "125.08%",
+            "MemPerc": "6.56%",
+            "MemUsage": "516.4MiB / 7.692GiB",
+            "Name": "projeto-final-api-1",
+            "NetIO": "9.32MB / 9.46MB",
+            "PIDs": "244"
+          },
+          {
+            "BlockIO": "24.6kB / 508MB",
+            "CPUPerc": "23.63%",
+            "MemPerc": "0.73%",
+            "MemUsage": "57.77MiB / 7.692GiB",
+            "Name": "projeto-final-postgres",
+            "NetIO": "64.9MB / 62.8MB",
+            "PIDs": "16"
+          },
+          {
+            "BlockIO": "0B / 0B",
+            "CPUPerc": "0.00%",
+            "MemPerc": "0.00%",
+            "MemUsage": "0B / 0B",
+            "Name": "projeto-final-rabbitmq-1",
+            "NetIO": "0B / 0B",
+            "PIDs": "0"
+          }
+        ],
+        "fase_ao_final": "compras_broker_desligado_cota",
+        "duracao_coleta_s": 2.0
+      },
+      {
+        "instante": "2026-11-30T21:25:30.825001",
+        "fase": "compras_broker_desligado_cota",
+        "postgres": {
+          "conexoes_cliente": 10,
+          "conexoes_ativas": 10,
+          "esperando_lock": 9,
+          "esperando_advisory_lock": 9,
+          "outbox_sem_publicacao": 216,
+          "publicados_sem_recibo": 0
+        },
+        "docker": [
+          {
+            "BlockIO": "0B / 0B",
+            "CPUPerc": "153.48%",
+            "MemPerc": "6.75%",
+            "MemUsage": "531.3MiB / 7.692GiB",
+            "Name": "projeto-final-api-1",
+            "NetIO": "9.76MB / 9.91MB",
+            "PIDs": "244"
+          },
+          {
+            "BlockIO": "24.6kB / 509MB",
+            "CPUPerc": "26.90%",
+            "MemPerc": "0.73%",
+            "MemUsage": "57.79MiB / 7.692GiB",
+            "Name": "projeto-final-postgres",
+            "NetIO": "65.2MB / 63.1MB",
+            "PIDs": "16"
+          },
+          {
+            "BlockIO": "0B / 0B",
+            "CPUPerc": "0.00%",
+            "MemPerc": "0.00%",
+            "MemUsage": "0B / 0B",
+            "Name": "projeto-final-rabbitmq-1",
+            "NetIO": "0B / 0B",
+            "PIDs": "0"
+          }
+        ],
+        "fase_ao_final": "compras_broker_desligado_cota",
+        "duracao_coleta_s": 2.015
+      },
+      {
+        "instante": "2026-11-30T21:25:32.839694",
+        "fase": "compras_broker_desligado_cota",
+        "postgres": {
+          "conexoes_cliente": 10,
+          "conexoes_ativas": 9,
+          "esperando_lock": 9,
+          "esperando_advisory_lock": 9,
+          "outbox_sem_publicacao": 390,
+          "publicados_sem_recibo": 0
+        },
+        "docker": [
+          {
+            "BlockIO": "0B / 0B",
+            "CPUPerc": "282.32%",
+            "MemPerc": "7.08%",
+            "MemUsage": "557.7MiB / 7.692GiB",
+            "Name": "projeto-final-api-1",
+            "NetIO": "10.5MB / 10.7MB",
+            "PIDs": "244"
+          },
+          {
+            "BlockIO": "24.6kB / 509MB",
+            "CPUPerc": "47.03%",
+            "MemPerc": "0.73%",
+            "MemUsage": "57.71MiB / 7.692GiB",
+            "Name": "projeto-final-postgres",
+            "NetIO": "65.7MB / 63.6MB",
+            "PIDs": "16"
+          },
+          {
+            "BlockIO": "0B / 0B",
+            "CPUPerc": "0.00%",
+            "MemPerc": "0.00%",
+            "MemUsage": "0B / 0B",
+            "Name": "projeto-final-rabbitmq-1",
+            "NetIO": "0B / 0B",
+            "PIDs": "0"
+          }
+        ],
+        "fase_ao_final": "compras_broker_desligado_cota",
+        "duracao_coleta_s": 2.016
+      },
+      {
+        "instante": "2026-11-30T21:25:34.848772",
+        "fase": "compras_broker_desligado_cota",
+        "postgres": {
+          "conexoes_cliente": 10,
+          "conexoes_ativas": 9,
+          "esperando_lock": 9,
+          "esperando_advisory_lock": 9,
+          "outbox_sem_publicacao": 400,
+          "publicados_sem_recibo": 0
+        },
+        "docker": [
+          {
+            "BlockIO": "0B / 0B",
+            "CPUPerc": "186.04%",
+            "MemPerc": "6.94%",
+            "MemUsage": "546.8MiB / 7.692GiB",
+            "Name": "projeto-final-api-1",
+            "NetIO": "11.2MB / 11.4MB",
+            "PIDs": "244"
+          },
+          {
+            "BlockIO": "24.6kB / 509MB",
+            "CPUPerc": "25.80%",
+            "MemPerc": "0.74%",
+            "MemUsage": "58.02MiB / 7.692GiB",
+            "Name": "projeto-final-postgres",
+            "NetIO": "66.2MB / 64.1MB",
+            "PIDs": "16"
+          },
+          {
+            "BlockIO": "0B / 0B",
+            "CPUPerc": "0.00%",
+            "MemPerc": "0.00%",
+            "MemUsage": "0B / 0B",
+            "Name": "projeto-final-rabbitmq-1",
+            "NetIO": "0B / 0B",
+            "PIDs": "0"
+          }
+        ],
+        "fase_ao_final": "compras_broker_desligado_lotacao",
+        "duracao_coleta_s": 2.015
+      },
+      {
+        "instante": "2026-11-30T21:25:36.871158",
+        "fase": "compras_broker_desligado_lotacao",
+        "postgres": {
+          "conexoes_cliente": 10,
+          "conexoes_ativas": 9,
+          "esperando_lock": 9,
+          "esperando_advisory_lock": 9,
+          "outbox_sem_publicacao": 526,
+          "publicados_sem_recibo": 0
+        },
+        "docker": [
+          {
+            "BlockIO": "0B / 0B",
+            "CPUPerc": "78.73%",
+            "MemPerc": "7.07%",
+            "MemUsage": "556.6MiB / 7.692GiB",
+            "Name": "projeto-final-api-1",
+            "NetIO": "11.7MB / 12MB",
+            "PIDs": "244"
+          },
+          {
+            "BlockIO": "24.6kB / 509MB",
+            "CPUPerc": "30.66%",
+            "MemPerc": "0.73%",
+            "MemUsage": "57.81MiB / 7.692GiB",
+            "Name": "projeto-final-postgres",
+            "NetIO": "66.6MB / 64.4MB",
+            "PIDs": "16"
+          },
+          {
+            "BlockIO": "0B / 0B",
+            "CPUPerc": "0.00%",
+            "MemPerc": "0.00%",
+            "MemUsage": "0B / 0B",
+            "Name": "projeto-final-rabbitmq-1",
+            "NetIO": "0B / 0B",
+            "PIDs": "0"
+          }
+        ],
+        "fase_ao_final": "compras_broker_desligado_lotacao",
+        "duracao_coleta_s": 2.016
+      },
+      {
+        "instante": "2026-11-30T21:25:38.881915",
+        "fase": "compras_broker_desligado_lotacao",
+        "postgres": {
+          "conexoes_cliente": 10,
+          "conexoes_ativas": 10,
+          "esperando_lock": 8,
+          "esperando_advisory_lock": 8,
+          "outbox_sem_publicacao": 731,
+          "publicados_sem_recibo": 0
+        },
+        "docker": [
+          {
+            "BlockIO": "0B / 0B",
+            "CPUPerc": "91.94%",
+            "MemPerc": "7.39%",
+            "MemUsage": "582.3MiB / 7.692GiB",
+            "Name": "projeto-final-api-1",
+            "NetIO": "12.2MB / 12.5MB",
+            "PIDs": "244"
+          },
+          {
+            "BlockIO": "24.6kB / 509MB",
+            "CPUPerc": "27.34%",
+            "MemPerc": "0.74%",
+            "MemUsage": "58.62MiB / 7.692GiB",
+            "Name": "projeto-final-postgres",
+            "NetIO": "66.9MB / 64.8MB",
+            "PIDs": "16"
+          },
+          {
+            "BlockIO": "0B / 0B",
+            "CPUPerc": "0.00%",
+            "MemPerc": "0.00%",
+            "MemUsage": "0B / 0B",
+            "Name": "projeto-final-rabbitmq-1",
+            "NetIO": "0B / 0B",
+            "PIDs": "0"
+          }
+        ],
+        "fase_ao_final": "compras_broker_desligado_lotacao",
+        "duracao_coleta_s": 2.0
+      },
+      {
+        "instante": "2026-11-30T21:25:40.890642",
+        "fase": "compras_broker_desligado_lotacao",
+        "postgres": {
+          "conexoes_cliente": 10,
+          "conexoes_ativas": 10,
+          "esperando_lock": 9,
+          "esperando_advisory_lock": 9,
+          "outbox_sem_publicacao": 944,
+          "publicados_sem_recibo": 0
+        },
+        "docker": [
+          {
+            "BlockIO": "0B / 0B",
+            "CPUPerc": "293.37%",
+            "MemPerc": "7.92%",
+            "MemUsage": "623.5MiB / 7.692GiB",
+            "Name": "projeto-final-api-1",
+            "NetIO": "13MB / 13.4MB",
+            "PIDs": "245"
+          },
+          {
+            "BlockIO": "24.6kB / 509MB",
+            "CPUPerc": "43.84%",
+            "MemPerc": "0.75%",
+            "MemUsage": "58.79MiB / 7.692GiB",
+            "Name": "projeto-final-postgres",
+            "NetIO": "67.5MB / 65.4MB",
+            "PIDs": "16"
+          },
+          {
+            "BlockIO": "0B / 0B",
+            "CPUPerc": "0.00%",
+            "MemPerc": "0.00%",
+            "MemUsage": "0B / 0B",
+            "Name": "projeto-final-rabbitmq-1",
+            "NetIO": "0B / 0B",
+            "PIDs": "0"
+          }
+        ],
+        "fase_ao_final": "verificacao_e_restart",
+        "duracao_coleta_s": 2.016
+      },
+      {
+        "instante": "2026-11-30T21:25:42.903837",
+        "fase": "verificacao_e_restart",
+        "postgres": {
+          "conexoes_cliente": 10,
+          "conexoes_ativas": 0,
+          "esperando_lock": 0,
+          "esperando_advisory_lock": 0,
+          "outbox_sem_publicacao": 1000,
+          "publicados_sem_recibo": 0
+        },
+        "docker": [
+          {
+            "BlockIO": "0B / 0B",
+            "CPUPerc": "0.41%",
+            "MemPerc": "7.57%",
+            "MemUsage": "595.9MiB / 7.692GiB",
+            "Name": "projeto-final-api-1",
+            "NetIO": "13MB / 13.4MB",
+            "PIDs": "42"
+          },
+          {
+            "BlockIO": "24.6kB / 509MB",
+            "CPUPerc": "0.02%",
+            "MemPerc": "0.73%",
+            "MemUsage": "57.83MiB / 7.692GiB",
+            "Name": "projeto-final-postgres",
+            "NetIO": "67.5MB / 65.4MB",
+            "PIDs": "16"
+          },
+          {
+            "BlockIO": "0B / 0B",
+            "CPUPerc": "0.00%",
+            "MemPerc": "0.00%",
+            "MemUsage": "0B / 0B",
+            "Name": "projeto-final-rabbitmq-1",
+            "NetIO": "0B / 0B",
+            "PIDs": "0"
+          }
+        ],
+        "fase_ao_final": "verificacao_e_restart",
+        "duracao_coleta_s": 2.015
+      },
+      {
+        "instante": "2026-11-30T21:25:44.918412",
+        "fase": "verificacao_e_restart",
+        "postgres": {
+          "conexoes_cliente": 10,
+          "conexoes_ativas": 0,
+          "esperando_lock": 0,
+          "esperando_advisory_lock": 0,
+          "outbox_sem_publicacao": 1000,
+          "publicados_sem_recibo": 0
+        },
+        "docker": [
+          {
+            "BlockIO": "0B / 0B",
+            "CPUPerc": "0.00%",
+            "MemPerc": "0.00%",
+            "MemUsage": "0B / 0B",
+            "Name": "projeto-final-api-1",
+            "NetIO": "0B / 0B",
+            "PIDs": "0"
+          },
+          {
+            "BlockIO": "24.6kB / 509MB",
+            "CPUPerc": "4.89%",
+            "MemPerc": "0.40%",
+            "MemUsage": "31.43MiB / 7.692GiB",
+            "Name": "projeto-final-postgres",
+            "NetIO": "67.5MB / 65.4MB",
+            "PIDs": "6"
+          },
+          {
+            "BlockIO": "0B / 0B",
+            "CPUPerc": "0.00%",
+            "MemPerc": "0.00%",
+            "MemUsage": "0B / 0B",
+            "Name": "projeto-final-rabbitmq-1",
+            "NetIO": "0B / 0B",
+            "PIDs": "0"
+          }
+        ],
+        "fase_ao_final": "verificacao_e_restart",
+        "duracao_coleta_s": 2.391
+      },
+      {
+        "instante": "2026-11-30T21:25:47.301224",
+        "fase": "verificacao_e_restart",
+        "postgres": {
+          "conexoes_cliente": 0,
+          "conexoes_ativas": 0,
+          "esperando_lock": 0,
+          "esperando_advisory_lock": 0,
+          "outbox_sem_publicacao": 1000,
+          "publicados_sem_recibo": 0
+        },
+        "docker": [
+          {
+            "BlockIO": "0B / 0B",
+            "CPUPerc": "431.47%",
+            "MemPerc": "2.09%",
+            "MemUsage": "164.4MiB / 7.692GiB",
+            "Name": "projeto-final-api-1",
+            "NetIO": "842B / 234B",
+            "PIDs": "32"
+          },
+          {
+            "BlockIO": "24.6kB / 509MB",
+            "CPUPerc": "2.49%",
+            "MemPerc": "0.41%",
+            "MemUsage": "32.19MiB / 7.692GiB",
+            "Name": "projeto-final-postgres",
+            "NetIO": "67.5MB / 65.4MB",
+            "PIDs": "6"
+          },
+          {
+            "BlockIO": "0B / 0B",
+            "CPUPerc": "0.00%",
+            "MemPerc": "0.00%",
+            "MemUsage": "0B / 0B",
+            "Name": "projeto-final-rabbitmq-1",
+            "NetIO": "0B / 0B",
+            "PIDs": "0"
+          }
+        ],
+        "fase_ao_final": "verificacao_e_restart",
+        "duracao_coleta_s": 2.016
+      },
+      {
+        "instante": "2026-11-30T21:25:49.315067",
+        "fase": "verificacao_e_restart",
+        "postgres": {
+          "conexoes_cliente": 0,
+          "conexoes_ativas": 0,
+          "esperando_lock": 0,
+          "esperando_advisory_lock": 0,
+          "outbox_sem_publicacao": 1000,
+          "publicados_sem_recibo": 0
+        },
+        "docker": [
+          {
+            "BlockIO": "0B / 0B",
+            "CPUPerc": "383.72%",
+            "MemPerc": "3.07%",
+            "MemUsage": "241.5MiB / 7.692GiB",
+            "Name": "projeto-final-api-1",
+            "NetIO": "18.7kB / 16.4kB",
+            "PIDs": "38"
+          },
+          {
+            "BlockIO": "24.6kB / 509MB",
+            "CPUPerc": "5.42%",
+            "MemPerc": "0.61%",
+            "MemUsage": "47.74MiB / 7.692GiB",
+            "Name": "projeto-final-postgres",
+            "NetIO": "67.6MB / 65.4MB",
+            "PIDs": "16"
+          },
+          {
+            "BlockIO": "0B / 0B",
+            "CPUPerc": "0.00%",
+            "MemPerc": "0.00%",
+            "MemUsage": "0B / 0B",
+            "Name": "projeto-final-rabbitmq-1",
+            "NetIO": "0B / 0B",
+            "PIDs": "0"
+          }
+        ],
+        "fase_ao_final": "verificacao_e_restart",
+        "duracao_coleta_s": 2.015
+      },
+      {
+        "instante": "2026-11-30T21:25:51.330264",
+        "fase": "verificacao_e_restart",
+        "postgres": {
+          "conexoes_cliente": 10,
+          "conexoes_ativas": 0,
+          "esperando_lock": 0,
+          "esperando_advisory_lock": 0,
+          "outbox_sem_publicacao": 1000,
+          "publicados_sem_recibo": 0
+        },
+        "docker": [
+          {
+            "BlockIO": "0B / 0B",
+            "CPUPerc": "318.67%",
+            "MemPerc": "3.87%",
+            "MemUsage": "304.6MiB / 7.692GiB",
+            "Name": "projeto-final-api-1",
+            "NetIO": "29.7kB / 25.5kB",
+            "PIDs": "38"
+          },
+          {
+            "BlockIO": "24.6kB / 509MB",
+            "CPUPerc": "5.28%",
+            "MemPerc": "0.62%",
+            "MemUsage": "48.81MiB / 7.692GiB",
+            "Name": "projeto-final-postgres",
+            "NetIO": "67.6MB / 65.4MB",
+            "PIDs": "16"
+          },
+          {
+            "BlockIO": "0B / 0B",
+            "CPUPerc": "0.00%",
+            "MemPerc": "0.00%",
+            "MemUsage": "0B / 0B",
+            "Name": "projeto-final-rabbitmq-1",
+            "NetIO": "0B / 0B",
+            "PIDs": "0"
+          }
+        ],
+        "fase_ao_final": "verificacao_e_restart",
+        "duracao_coleta_s": 2.031
+      },
+      {
+        "instante": "2026-11-30T21:25:53.367300",
+        "fase": "verificacao_e_restart",
+        "postgres": {
+          "conexoes_cliente": 10,
+          "conexoes_ativas": 0,
+          "esperando_lock": 0,
+          "esperando_advisory_lock": 0,
+          "outbox_sem_publicacao": 1000,
+          "publicados_sem_recibo": 0
+        },
+        "docker": [
+          {
+            "BlockIO": "0B / 0B",
+            "CPUPerc": "150.44%",
+            "MemPerc": "4.39%",
+            "MemUsage": "346MiB / 7.692GiB",
+            "Name": "projeto-final-api-1",
+            "NetIO": "31kB / 27.2kB",
+            "PIDs": "51"
+          },
+          {
+            "BlockIO": "24.6kB / 509MB",
+            "CPUPerc": "8.85%",
+            "MemPerc": "0.62%",
+            "MemUsage": "48.61MiB / 7.692GiB",
+            "Name": "projeto-final-postgres",
+            "NetIO": "67.6MB / 65.4MB",
+            "PIDs": "16"
+          },
+          {
+            "BlockIO": "0B / 0B",
+            "CPUPerc": "0.00%",
+            "MemPerc": "0.00%",
+            "MemUsage": "0B / 0B",
+            "Name": "projeto-final-rabbitmq-1",
+            "NetIO": "0B / 0B",
+            "PIDs": "0"
+          }
+        ],
+        "fase_ao_final": "recuperacao",
+        "duracao_coleta_s": 1.985
+      },
+      {
+        "instante": "2026-11-30T21:25:55.369546",
+        "fase": "recuperacao",
+        "postgres": {
+          "conexoes_cliente": 10,
+          "conexoes_ativas": 0,
+          "esperando_lock": 0,
+          "esperando_advisory_lock": 0,
+          "outbox_sem_publicacao": 1000,
+          "publicados_sem_recibo": 0
+        },
+        "docker": [
+          {
+            "BlockIO": "0B / 0B",
+            "CPUPerc": "1.98%",
+            "MemPerc": "4.40%",
+            "MemUsage": "346.9MiB / 7.692GiB",
+            "Name": "projeto-final-api-1",
+            "NetIO": "36kB / 31.2kB",
+            "PIDs": "49"
+          },
+          {
+            "BlockIO": "24.6kB / 509MB",
+            "CPUPerc": "0.33%",
+            "MemPerc": "0.62%",
+            "MemUsage": "48.59MiB / 7.692GiB",
+            "Name": "projeto-final-postgres",
+            "NetIO": "67.6MB / 65.4MB",
+            "PIDs": "16"
+          },
+          {
+            "BlockIO": "0B / 0B",
+            "CPUPerc": "98.12%",
+            "MemPerc": "1.12%",
+            "MemUsage": "88.55MiB / 7.692GiB",
+            "Name": "projeto-final-rabbitmq-1",
+            "NetIO": "548B / 180B",
+            "PIDs": "43"
+          }
+        ],
+        "fase_ao_final": "recuperacao",
+        "duracao_coleta_s": 2.0
+      },
+      {
+        "instante": "2026-11-30T21:25:57.370302",
+        "fase": "recuperacao",
+        "postgres": {
+          "conexoes_cliente": 10,
+          "conexoes_ativas": 0,
+          "esperando_lock": 0,
+          "esperando_advisory_lock": 0,
+          "outbox_sem_publicacao": 1000,
+          "publicados_sem_recibo": 0
+        },
+        "docker": [
+          {
+            "BlockIO": "0B / 0B",
+            "CPUPerc": "1.11%",
+            "MemPerc": "4.32%",
+            "MemUsage": "340.3MiB / 7.692GiB",
+            "Name": "projeto-final-api-1",
+            "NetIO": "38.6kB / 34.7kB",
+            "PIDs": "49"
+          },
+          {
+            "BlockIO": "24.6kB / 509MB",
+            "CPUPerc": "0.11%",
+            "MemPerc": "0.62%",
+            "MemUsage": "48.46MiB / 7.692GiB",
+            "Name": "projeto-final-postgres",
+            "NetIO": "67.6MB / 65.4MB",
+            "PIDs": "16"
+          },
+          {
+            "BlockIO": "0B / 0B",
+            "CPUPerc": "112.82%",
+            "MemPerc": "1.77%",
+            "MemUsage": "139.1MiB / 7.692GiB",
+            "Name": "projeto-final-rabbitmq-1",
+            "NetIO": "1.03kB / 222B",
+            "PIDs": "44"
+          }
+        ],
+        "fase_ao_final": "recuperacao",
+        "duracao_coleta_s": 2.016
+      },
+      {
+        "instante": "2026-11-30T21:25:59.385444",
+        "fase": "recuperacao",
+        "postgres": {
+          "conexoes_cliente": 10,
+          "conexoes_ativas": 0,
+          "esperando_lock": 0,
+          "esperando_advisory_lock": 0,
+          "outbox_sem_publicacao": 1000,
+          "publicados_sem_recibo": 0
+        },
+        "docker": [
+          {
+            "BlockIO": "0B / 0B",
+            "CPUPerc": "51.02%",
+            "MemPerc": "4.37%",
+            "MemUsage": "344.5MiB / 7.692GiB",
+            "Name": "projeto-final-api-1",
+            "NetIO": "54.2kB / 54.7kB",
+            "PIDs": "54"
+          },
+          {
+            "BlockIO": "24.6kB / 509MB",
+            "CPUPerc": "1.51%",
+            "MemPerc": "0.61%",
+            "MemUsage": "48.05MiB / 7.692GiB",
+            "Name": "projeto-final-postgres",
+            "NetIO": "67.6MB / 65.4MB",
+            "PIDs": "16"
+          },
+          {
+            "BlockIO": "0B / 156kB",
+            "CPUPerc": "193.58%",
+            "MemPerc": "3.13%",
+            "MemUsage": "246.9MiB / 7.692GiB",
+            "Name": "projeto-final-rabbitmq-1",
+            "NetIO": "12.1kB / 4.15kB",
+            "PIDs": "88"
+          }
+        ],
+        "fase_ao_final": "recuperacao",
+        "duracao_coleta_s": 2.016
+      },
+      {
+        "instante": "2026-11-30T21:26:01.402962",
+        "fase": "recuperacao",
+        "postgres": {
+          "conexoes_cliente": 10,
+          "conexoes_ativas": 1,
+          "esperando_lock": 0,
+          "esperando_advisory_lock": 0,
+          "outbox_sem_publicacao": 939,
+          "publicados_sem_recibo": 61
+        },
+        "docker": [
+          {
+            "BlockIO": "0B / 0B",
+            "CPUPerc": "30.33%",
+            "MemPerc": "4.39%",
+            "MemUsage": "345.8MiB / 7.692GiB",
+            "Name": "projeto-final-api-1",
+            "NetIO": "90.2kB / 145kB",
+            "PIDs": "53"
+          },
+          {
+            "BlockIO": "24.6kB / 509MB",
+            "CPUPerc": "8.68%",
+            "MemPerc": "0.62%",
+            "MemUsage": "48.98MiB / 7.692GiB",
+            "Name": "projeto-final-postgres",
+            "NetIO": "67.6MB / 65.5MB",
+            "PIDs": "16"
+          },
+          {
+            "BlockIO": "0B / 156kB",
+            "CPUPerc": "66.46%",
+            "MemPerc": "2.13%",
+            "MemUsage": "167.5MiB / 7.692GiB",
+            "Name": "projeto-final-rabbitmq-1",
+            "NetIO": "81.2kB / 22.2kB",
+            "PIDs": "45"
+          }
+        ],
+        "fase_ao_final": "recuperacao",
+        "duracao_coleta_s": 2.015
+      },
+      {
+        "instante": "2026-11-30T21:26:03.422687",
+        "fase": "recuperacao",
+        "postgres": {
+          "conexoes_cliente": 10,
+          "conexoes_ativas": 1,
+          "esperando_lock": 0,
+          "esperando_advisory_lock": 0,
+          "outbox_sem_publicacao": 792,
+          "publicados_sem_recibo": 208
+        },
+        "docker": [
+          {
+            "BlockIO": "0B / 0B",
+            "CPUPerc": "23.30%",
+            "MemPerc": "4.41%",
+            "MemUsage": "347.5MiB / 7.692GiB",
+            "Name": "projeto-final-api-1",
+            "NetIO": "133kB / 246kB",
+            "PIDs": "53"
+          },
+          {
+            "BlockIO": "24.6kB / 509MB",
+            "CPUPerc": "3.65%",
+            "MemPerc": "0.62%",
+            "MemUsage": "48.45MiB / 7.692GiB",
+            "Name": "projeto-final-postgres",
+            "NetIO": "67.6MB / 65.5MB",
+            "PIDs": "16"
+          },
+          {
+            "BlockIO": "0B / 156kB",
+            "CPUPerc": "9.52%",
+            "MemPerc": "2.08%",
+            "MemUsage": "163.9MiB / 7.692GiB",
+            "Name": "projeto-final-rabbitmq-1",
+            "NetIO": "157kB / 39.6kB",
+            "PIDs": "45"
+          }
+        ],
+        "fase_ao_final": "recuperacao",
+        "duracao_coleta_s": 2.032
+      },
+      {
+        "instante": "2026-11-30T21:26:05.441691",
+        "fase": "recuperacao",
+        "postgres": {
+          "conexoes_cliente": 10,
+          "conexoes_ativas": 0,
+          "esperando_lock": 0,
+          "esperando_advisory_lock": 0,
+          "outbox_sem_publicacao": 600,
+          "publicados_sem_recibo": 400
+        },
+        "docker": [
+          {
+            "BlockIO": "0B / 0B",
+            "CPUPerc": "15.11%",
+            "MemPerc": "4.42%",
+            "MemUsage": "348.2MiB / 7.692GiB",
+            "Name": "projeto-final-api-1",
+            "NetIO": "171kB / 338kB",
+            "PIDs": "53"
+          },
+          {
+            "BlockIO": "24.6kB / 509MB",
+            "CPUPerc": "3.40%",
+            "MemPerc": "0.62%",
+            "MemUsage": "48.85MiB / 7.692GiB",
+            "Name": "projeto-final-postgres",
+            "NetIO": "67.6MB / 65.5MB",
+            "PIDs": "16"
+          },
+          {
+            "BlockIO": "0B / 156kB",
+            "CPUPerc": "10.32%",
+            "MemPerc": "2.06%",
+            "MemUsage": "162.1MiB / 7.692GiB",
+            "Name": "projeto-final-rabbitmq-1",
+            "NetIO": "228kB / 60.5kB",
+            "PIDs": "45"
+          }
+        ],
+        "fase_ao_final": "recuperacao",
+        "duracao_coleta_s": 2.015
+      },
+      {
+        "instante": "2026-11-30T21:26:07.457752",
+        "fase": "recuperacao",
+        "postgres": {
+          "conexoes_cliente": 10,
+          "conexoes_ativas": 0,
+          "esperando_lock": 0,
+          "esperando_advisory_lock": 0,
+          "outbox_sem_publicacao": 400,
+          "publicados_sem_recibo": 600
+        },
+        "docker": [
+          {
+            "BlockIO": "0B / 0B",
+            "CPUPerc": "11.74%",
+            "MemPerc": "4.42%",
+            "MemUsage": "348.2MiB / 7.692GiB",
+            "Name": "projeto-final-api-1",
+            "NetIO": "210kB / 423kB",
+            "PIDs": "53"
+          },
+          {
+            "BlockIO": "24.6kB / 509MB",
+            "CPUPerc": "3.61%",
+            "MemPerc": "0.63%",
+            "MemUsage": "49.23MiB / 7.692GiB",
+            "Name": "projeto-final-postgres",
+            "NetIO": "67.7MB / 65.5MB",
+            "PIDs": "16"
+          },
+          {
+            "BlockIO": "0B / 156kB",
+            "CPUPerc": "8.52%",
+            "MemPerc": "1.96%",
+            "MemUsage": "154.2MiB / 7.692GiB",
+            "Name": "projeto-final-rabbitmq-1",
+            "NetIO": "290kB / 75kB",
+            "PIDs": "45"
+          }
+        ],
+        "fase_ao_final": "recuperacao",
+        "duracao_coleta_s": 2.016
+      },
+      {
+        "instante": "2026-11-30T21:26:09.473528",
+        "fase": "recuperacao",
+        "postgres": {
+          "conexoes_cliente": 10,
+          "conexoes_ativas": 1,
+          "esperando_lock": 0,
+          "esperando_advisory_lock": 0,
+          "outbox_sem_publicacao": 214,
+          "publicados_sem_recibo": 780
+        },
+        "docker": [
+          {
+            "BlockIO": "0B / 0B",
+            "CPUPerc": "50.01%",
+            "MemPerc": "4.48%",
+            "MemUsage": "352.8MiB / 7.692GiB",
+            "Name": "projeto-final-api-1",
+            "NetIO": "460kB / 678kB",
+            "PIDs": "66"
+          },
+          {
+            "BlockIO": "24.6kB / 509MB",
+            "CPUPerc": "20.95%",
+            "MemPerc": "0.62%",
+            "MemUsage": "49.2MiB / 7.692GiB",
+            "Name": "projeto-final-postgres",
+            "NetIO": "67.8MB / 65.7MB",
+            "PIDs": "16"
+          },
+          {
+            "BlockIO": "0B / 176kB",
+            "CPUPerc": "15.73%",
+            "MemPerc": "1.92%",
+            "MemUsage": "151.5MiB / 7.692GiB",
+            "Name": "projeto-final-rabbitmq-1",
+            "NetIO": "367kB / 175kB",
+            "PIDs": "45"
+          }
+        ],
+        "fase_ao_final": "recuperacao",
+        "duracao_coleta_s": 2.015
+      },
+      {
+        "instante": "2026-11-30T21:26:11.490603",
+        "fase": "recuperacao",
+        "postgres": {
+          "conexoes_cliente": 10,
+          "conexoes_ativas": 1,
+          "esperando_lock": 0,
+          "esperando_advisory_lock": 0,
+          "outbox_sem_publicacao": 100,
+          "publicados_sem_recibo": 665
+        },
+        "docker": [
+          {
+            "BlockIO": "0B / 0B",
+            "CPUPerc": "22.77%",
+            "MemPerc": "4.50%",
+            "MemUsage": "354.1MiB / 7.692GiB",
+            "Name": "projeto-final-api-1",
+            "NetIO": "688kB / 896kB",
+            "PIDs": "66"
+          },
+          {
+            "BlockIO": "24.6kB / 509MB",
+            "CPUPerc": "14.79%",
+            "MemPerc": "0.63%",
+            "MemUsage": "49.83MiB / 7.692GiB",
+            "Name": "projeto-final-postgres",
+            "NetIO": "68MB / 65.8MB",
+            "PIDs": "16"
+          },
+          {
+            "BlockIO": "0B / 176kB",
+            "CPUPerc": "209.60%",
+            "MemPerc": "2.99%",
+            "MemUsage": "235.2MiB / 7.692GiB",
+            "Name": "projeto-final-rabbitmq-1",
+            "NetIO": "425kB / 271kB",
+            "PIDs": "88"
+          }
+        ],
+        "fase_ao_final": "recuperacao",
+        "duracao_coleta_s": 2.016
+      },
+      {
+        "instante": "2026-11-30T21:26:13.510087",
+        "fase": "recuperacao",
+        "postgres": {
+          "conexoes_cliente": 10,
+          "conexoes_ativas": 1,
+          "esperando_lock": 0,
+          "esperando_advisory_lock": 0,
+          "outbox_sem_publicacao": 0,
+          "publicados_sem_recibo": 564
+        },
+        "docker": [
+          {
+            "BlockIO": "0B / 0B",
+            "CPUPerc": "35.66%",
+            "MemPerc": "4.50%",
+            "MemUsage": "354.8MiB / 7.692GiB",
+            "Name": "projeto-final-api-1",
+            "NetIO": "948kB / 1.11MB",
+            "PIDs": "66"
+          },
+          {
+            "BlockIO": "24.6kB / 509MB",
+            "CPUPerc": "15.74%",
+            "MemPerc": "0.63%",
+            "MemUsage": "49.63MiB / 7.692GiB",
+            "Name": "projeto-final-postgres",
+            "NetIO": "68.2MB / 66MB",
+            "PIDs": "16"
+          },
+          {
+            "BlockIO": "0B / 176kB",
+            "CPUPerc": "4.75%",
+            "MemPerc": "1.87%",
+            "MemUsage": "147.6MiB / 7.692GiB",
+            "Name": "projeto-final-rabbitmq-1",
+            "NetIO": "446kB / 374kB",
+            "PIDs": "45"
+          }
+        ],
+        "fase_ao_final": "recuperacao",
+        "duracao_coleta_s": 2.016
+      },
+      {
+        "instante": "2026-11-30T21:26:15.521887",
+        "fase": "recuperacao",
+        "postgres": {
+          "conexoes_cliente": 10,
+          "conexoes_ativas": 0,
+          "esperando_lock": 0,
+          "esperando_advisory_lock": 0,
+          "outbox_sem_publicacao": 0,
+          "publicados_sem_recibo": 317
+        },
+        "docker": [
+          {
+            "BlockIO": "0B / 0B",
+            "CPUPerc": "43.56%",
+            "MemPerc": "4.51%",
+            "MemUsage": "355.3MiB / 7.692GiB",
+            "Name": "projeto-final-api-1",
+            "NetIO": "1.22MB / 1.32MB",
+            "PIDs": "66"
+          },
+          {
+            "BlockIO": "24.6kB / 509MB",
+            "CPUPerc": "18.12%",
+            "MemPerc": "0.63%",
+            "MemUsage": "49.67MiB / 7.692GiB",
+            "Name": "projeto-final-postgres",
+            "NetIO": "68.4MB / 66.1MB",
+            "PIDs": "16"
+          },
+          {
+            "BlockIO": "0B / 176kB",
+            "CPUPerc": "5.95%",
+            "MemPerc": "1.84%",
+            "MemUsage": "145.2MiB / 7.692GiB",
+            "Name": "projeto-final-rabbitmq-1",
+            "NetIO": "471kB / 485kB",
+            "PIDs": "45"
+          }
+        ],
+        "fase_ao_final": "recuperacao",
+        "duracao_coleta_s": 2.015
+      },
+      {
+        "instante": "2026-11-30T21:26:17.539065",
+        "fase": "recuperacao",
+        "postgres": {
+          "conexoes_cliente": 10,
+          "conexoes_ativas": 1,
+          "esperando_lock": 0,
+          "esperando_advisory_lock": 0,
+          "outbox_sem_publicacao": 0,
+          "publicados_sem_recibo": 61
+        },
+        "docker": [
+          {
+            "BlockIO": "0B / 0B",
+            "CPUPerc": "0.88%",
+            "MemPerc": "4.52%",
+            "MemUsage": "355.8MiB / 7.692GiB",
+            "Name": "projeto-final-api-1",
+            "NetIO": "1.32MB / 1.4MB",
+            "PIDs": "66"
+          },
+          {
+            "BlockIO": "24.6kB / 509MB",
+            "CPUPerc": "5.07%",
+            "MemPerc": "0.63%",
+            "MemUsage": "49.81MiB / 7.692GiB",
+            "Name": "projeto-final-postgres",
+            "NetIO": "68.5MB / 66.2MB",
+            "PIDs": "16"
+          },
+          {
+            "BlockIO": "0B / 176kB",
+            "CPUPerc": "0.34%",
+            "MemPerc": "1.77%",
+            "MemUsage": "139.4MiB / 7.692GiB",
+            "Name": "projeto-final-rabbitmq-1",
+            "NetIO": "479kB / 524kB",
+            "PIDs": "45"
+          }
+        ],
+        "fase_ao_final": "duplicata_e_dlq",
+        "duracao_coleta_s": 2.032
+      },
+      {
+        "instante": "2026-11-30T21:26:19.564132",
+        "fase": "duplicata_e_dlq",
+        "postgres": {
+          "conexoes_cliente": 10,
+          "conexoes_ativas": 0,
+          "esperando_lock": 0,
+          "esperando_advisory_lock": 0,
+          "outbox_sem_publicacao": 0,
+          "publicados_sem_recibo": 0
+        },
+        "docker": [
+          {
+            "BlockIO": "0B / 0B",
+            "CPUPerc": "0.57%",
+            "MemPerc": "4.52%",
+            "MemUsage": "355.8MiB / 7.692GiB",
+            "Name": "projeto-final-api-1",
+            "NetIO": "1.33MB / 1.41MB",
+            "PIDs": "66"
+          },
+          {
+            "BlockIO": "24.6kB / 509MB",
+            "CPUPerc": "0.21%",
+            "MemPerc": "0.64%",
+            "MemUsage": "50.27MiB / 7.692GiB",
+            "Name": "projeto-final-postgres",
+            "NetIO": "68.5MB / 66.2MB",
+            "PIDs": "16"
+          },
+          {
+            "BlockIO": "0B / 176kB",
+            "CPUPerc": "1.82%",
+            "MemPerc": "1.76%",
+            "MemUsage": "138.9MiB / 7.692GiB",
+            "Name": "projeto-final-rabbitmq-1",
+            "NetIO": "485kB / 533kB",
+            "PIDs": "45"
+          }
+        ],
+        "fase_ao_final": "duplicata_e_dlq",
+        "duracao_coleta_s": 2.0
+      },
+      {
+        "instante": "2026-11-30T21:26:21.579248",
+        "fase": "duplicata_e_dlq",
+        "postgres": {
+          "conexoes_cliente": 10,
+          "conexoes_ativas": 0,
+          "esperando_lock": 0,
+          "esperando_advisory_lock": 0,
+          "outbox_sem_publicacao": 0,
+          "publicados_sem_recibo": 0
+        },
+        "docker": [
+          {
+            "BlockIO": "0B / 0B",
+            "CPUPerc": "0.74%",
+            "MemPerc": "4.52%",
+            "MemUsage": "355.8MiB / 7.692GiB",
+            "Name": "projeto-final-api-1",
+            "NetIO": "1.33MB / 1.41MB",
+            "PIDs": "66"
+          },
+          {
+            "BlockIO": "24.6kB / 509MB",
+            "CPUPerc": "4.10%",
+            "MemPerc": "0.64%",
+            "MemUsage": "50.04MiB / 7.692GiB",
+            "Name": "projeto-final-postgres",
+            "NetIO": "68.5MB / 66.2MB",
+            "PIDs": "16"
+          },
+          {
+            "BlockIO": "0B / 176kB",
+            "CPUPerc": "0.72%",
+            "MemPerc": "1.76%",
+            "MemUsage": "139MiB / 7.692GiB",
+            "Name": "projeto-final-rabbitmq-1",
+            "NetIO": "488kB / 543kB",
+            "PIDs": "45"
+          }
+        ],
+        "fase_ao_final": "duplicata_e_dlq",
+        "duracao_coleta_s": 2.015
+      },
+      {
+        "instante": "2026-11-30T21:26:23.592879",
+        "fase": "duplicata_e_dlq",
+        "postgres": {
+          "conexoes_cliente": 10,
+          "conexoes_ativas": 0,
+          "esperando_lock": 0,
+          "esperando_advisory_lock": 0,
+          "outbox_sem_publicacao": 0,
+          "publicados_sem_recibo": 0
+        },
+        "docker": [
+          {
+            "BlockIO": "0B / 0B",
+            "CPUPerc": "0.45%",
+            "MemPerc": "4.52%",
+            "MemUsage": "355.8MiB / 7.692GiB",
+            "Name": "projeto-final-api-1",
+            "NetIO": "1.33MB / 1.41MB",
+            "PIDs": "66"
+          },
+          {
+            "BlockIO": "24.6kB / 509MB",
+            "CPUPerc": "0.10%",
+            "MemPerc": "0.63%",
+            "MemUsage": "49.54MiB / 7.692GiB",
+            "Name": "projeto-final-postgres",
+            "NetIO": "68.5MB / 66.2MB",
+            "PIDs": "16"
+          },
+          {
+            "BlockIO": "0B / 176kB",
+            "CPUPerc": "258.56%",
+            "MemPerc": "2.75%",
+            "MemUsage": "216.4MiB / 7.692GiB",
+            "Name": "projeto-final-rabbitmq-1",
+            "NetIO": "489kB / 547kB",
+            "PIDs": "88"
+          }
+        ],
+        "fase_ao_final": "duplicata_e_dlq",
+        "duracao_coleta_s": 2.016
+      },
+      {
+        "instante": "2026-11-30T21:26:25.609762",
+        "fase": "duplicata_e_dlq",
+        "postgres": {
+          "conexoes_cliente": 10,
+          "conexoes_ativas": 0,
+          "esperando_lock": 0,
+          "esperando_advisory_lock": 0,
+          "outbox_sem_publicacao": 0,
+          "publicados_sem_recibo": 0
+        },
+        "docker": [
+          {
+            "BlockIO": "0B / 0B",
+            "CPUPerc": "0.56%",
+            "MemPerc": "4.52%",
+            "MemUsage": "355.8MiB / 7.692GiB",
+            "Name": "projeto-final-api-1",
+            "NetIO": "1.33MB / 1.41MB",
+            "PIDs": "66"
+          },
+          {
+            "BlockIO": "24.6kB / 509MB",
+            "CPUPerc": "0.17%",
+            "MemPerc": "0.63%",
+            "MemUsage": "49.88MiB / 7.692GiB",
+            "Name": "projeto-final-postgres",
+            "NetIO": "68.5MB / 66.2MB",
+            "PIDs": "16"
+          },
+          {
+            "BlockIO": "0B / 176kB",
+            "CPUPerc": "1.81%",
+            "MemPerc": "1.75%",
+            "MemUsage": "137.8MiB / 7.692GiB",
+            "Name": "projeto-final-rabbitmq-1",
+            "NetIO": "493kB / 556kB",
+            "PIDs": "45"
+          }
+        ],
+        "fase_ao_final": "duplicata_e_dlq",
+        "duracao_coleta_s": 2.015
+      },
+      {
+        "instante": "2026-11-30T21:26:27.625045",
+        "fase": "duplicata_e_dlq",
+        "postgres": {
+          "conexoes_cliente": 10,
+          "conexoes_ativas": 0,
+          "esperando_lock": 0,
+          "esperando_advisory_lock": 0,
+          "outbox_sem_publicacao": 0,
+          "publicados_sem_recibo": 0
+        },
+        "docker": [
+          {
+            "BlockIO": "0B / 0B",
+            "CPUPerc": "0.66%",
+            "MemPerc": "4.51%",
+            "MemUsage": "355.5MiB / 7.692GiB",
+            "Name": "projeto-final-api-1",
+            "NetIO": "1.33MB / 1.42MB",
+            "PIDs": "66"
+          },
+          {
+            "BlockIO": "24.6kB / 509MB",
+            "CPUPerc": "0.26%",
+            "MemPerc": "0.63%",
+            "MemUsage": "49.91MiB / 7.692GiB",
+            "Name": "projeto-final-postgres",
+            "NetIO": "68.5MB / 66.2MB",
+            "PIDs": "16"
+          },
+          {
+            "BlockIO": "0B / 176kB",
+            "CPUPerc": "0.43%",
+            "MemPerc": "1.74%",
+            "MemUsage": "137.3MiB / 7.692GiB",
+            "Name": "projeto-final-rabbitmq-1",
+            "NetIO": "494kB / 560kB",
+            "PIDs": "45"
+          }
+        ],
+        "fase_ao_final": "duplicata_e_dlq",
+        "duracao_coleta_s": 2.032
+      },
+      {
+        "instante": "2026-11-30T21:26:29.642694",
+        "fase": "duplicata_e_dlq",
+        "postgres": {
+          "conexoes_cliente": 10,
+          "conexoes_ativas": 0,
+          "esperando_lock": 0,
+          "esperando_advisory_lock": 0,
+          "outbox_sem_publicacao": 0,
+          "publicados_sem_recibo": 0
+        },
+        "docker": [
+          {
+            "BlockIO": "0B / 0B",
+            "CPUPerc": "0.50%",
+            "MemPerc": "4.51%",
+            "MemUsage": "355.5MiB / 7.692GiB",
+            "Name": "projeto-final-api-1",
+            "NetIO": "1.33MB / 1.42MB",
+            "PIDs": "66"
+          },
+          {
+            "BlockIO": "24.6kB / 509MB",
+            "CPUPerc": "0.20%",
+            "MemPerc": "0.63%",
+            "MemUsage": "49.34MiB / 7.692GiB",
+            "Name": "projeto-final-postgres",
+            "NetIO": "68.5MB / 66.2MB",
+            "PIDs": "16"
+          },
+          {
+            "BlockIO": "0B / 180kB",
+            "CPUPerc": "2.38%",
+            "MemPerc": "1.74%",
+            "MemUsage": "136.7MiB / 7.692GiB",
+            "Name": "projeto-final-rabbitmq-1",
+            "NetIO": "495kB / 562kB",
+            "PIDs": "45"
+          }
+        ],
+        "fase_ao_final": "duplicata_e_dlq",
+        "duracao_coleta_s": 2.0
+      },
+      {
+        "instante": "2026-11-30T21:26:31.656931",
+        "fase": "duplicata_e_dlq",
+        "postgres": {
+          "conexoes_cliente": 10,
+          "conexoes_ativas": 0,
+          "esperando_lock": 0,
+          "esperando_advisory_lock": 0,
+          "outbox_sem_publicacao": 0,
+          "publicados_sem_recibo": 0
+        },
+        "docker": [
+          {
+            "BlockIO": "0B / 0B",
+            "CPUPerc": "0.45%",
+            "MemPerc": "4.51%",
+            "MemUsage": "355.5MiB / 7.692GiB",
+            "Name": "projeto-final-api-1",
+            "NetIO": "1.33MB / 1.42MB",
+            "PIDs": "66"
+          },
+          {
+            "BlockIO": "24.6kB / 509MB",
+            "CPUPerc": "3.84%",
+            "MemPerc": "0.63%",
+            "MemUsage": "49.6MiB / 7.692GiB",
+            "Name": "projeto-final-postgres",
+            "NetIO": "68.5MB / 66.2MB",
+            "PIDs": "16"
+          },
+          {
+            "BlockIO": "0B / 180kB",
+            "CPUPerc": "0.53%",
+            "MemPerc": "1.74%",
+            "MemUsage": "137.1MiB / 7.692GiB",
+            "Name": "projeto-final-rabbitmq-1",
+            "NetIO": "498kB / 572kB",
+            "PIDs": "45"
+          }
+        ],
+        "fase_ao_final": "duplicata_e_dlq",
+        "duracao_coleta_s": 2.031
+      },
+      {
+        "instante": "2026-11-30T21:26:33.676445",
+        "fase": "duplicata_e_dlq",
+        "postgres": {
+          "conexoes_cliente": 10,
+          "conexoes_ativas": 0,
+          "esperando_lock": 0,
+          "esperando_advisory_lock": 0,
+          "outbox_sem_publicacao": 0,
+          "publicados_sem_recibo": 0
+        },
+        "docker": [
+          {
+            "BlockIO": "0B / 0B",
+            "CPUPerc": "10.05%",
+            "MemPerc": "4.52%",
+            "MemUsage": "355.8MiB / 7.692GiB",
+            "Name": "projeto-final-api-1",
+            "NetIO": "1.33MB / 1.42MB",
+            "PIDs": "66"
+          },
+          {
+            "BlockIO": "24.6kB / 509MB",
+            "CPUPerc": "0.31%",
+            "MemPerc": "0.63%",
+            "MemUsage": "49.39MiB / 7.692GiB",
+            "Name": "projeto-final-postgres",
+            "NetIO": "68.5MB / 66.2MB",
+            "PIDs": "16"
+          },
+          {
+            "BlockIO": "0B / 180kB",
+            "CPUPerc": "0.73%",
+            "MemPerc": "1.74%",
+            "MemUsage": "136.9MiB / 7.692GiB",
+            "Name": "projeto-final-rabbitmq-1",
+            "NetIO": "500kB / 578kB",
+            "PIDs": "45"
+          }
+        ],
+        "fase_ao_final": "duplicata_e_dlq",
+        "duracao_coleta_s": 2.016
+      },
+      {
+        "instante": "2026-11-30T21:26:35.690853",
+        "fase": "duplicata_e_dlq",
+        "postgres": {
+          "conexoes_cliente": 10,
+          "conexoes_ativas": 0,
+          "esperando_lock": 0,
+          "esperando_advisory_lock": 0,
+          "outbox_sem_publicacao": 0,
+          "publicados_sem_recibo": 0
+        },
+        "docker": [
+          {
+            "BlockIO": "0B / 0B",
+            "CPUPerc": "0.30%",
+            "MemPerc": "4.52%",
+            "MemUsage": "355.8MiB / 7.692GiB",
+            "Name": "projeto-final-api-1",
+            "NetIO": "1.33MB / 1.42MB",
+            "PIDs": "66"
+          },
+          {
+            "BlockIO": "24.6kB / 509MB",
+            "CPUPerc": "0.12%",
+            "MemPerc": "0.64%",
+            "MemUsage": "50.02MiB / 7.692GiB",
+            "Name": "projeto-final-postgres",
+            "NetIO": "68.5MB / 66.2MB",
+            "PIDs": "16"
+          },
+          {
+            "BlockIO": "0B / 180kB",
+            "CPUPerc": "230.63%",
+            "MemPerc": "1.74%",
+            "MemUsage": "137.3MiB / 7.692GiB",
+            "Name": "projeto-final-rabbitmq-1",
+            "NetIO": "503kB / 586kB",
+            "PIDs": "45"
+          }
+        ],
+        "fase_ao_final": "duplicata_e_dlq",
+        "duracao_coleta_s": 2.031
+      },
+      {
+        "instante": "2026-11-30T21:26:37.722234",
+        "fase": "duplicata_e_dlq",
+        "postgres": {
+          "conexoes_cliente": 10,
+          "conexoes_ativas": 0,
+          "esperando_lock": 0,
+          "esperando_advisory_lock": 0,
+          "outbox_sem_publicacao": 0,
+          "publicados_sem_recibo": 0
+        },
+        "docker": [
+          {
+            "BlockIO": "0B / 0B",
+            "CPUPerc": "0.75%",
+            "MemPerc": "4.52%",
+            "MemUsage": "355.8MiB / 7.692GiB",
+            "Name": "projeto-final-api-1",
+            "NetIO": "1.33MB / 1.42MB",
+            "PIDs": "66"
+          },
+          {
+            "BlockIO": "24.6kB / 509MB",
+            "CPUPerc": "0.23%",
+            "MemPerc": "0.63%",
+            "MemUsage": "49.93MiB / 7.692GiB",
+            "Name": "projeto-final-postgres",
+            "NetIO": "68.5MB / 66.2MB",
+            "PIDs": "16"
+          },
+          {
+            "BlockIO": "0B / 180kB",
+            "CPUPerc": "0.83%",
+            "MemPerc": "1.73%",
+            "MemUsage": "136.3MiB / 7.692GiB",
+            "Name": "projeto-final-rabbitmq-1",
+            "NetIO": "505kB / 592kB",
+            "PIDs": "45"
+          }
+        ],
+        "fase_ao_final": "duplicata_e_dlq",
+        "duracao_coleta_s": 2.015
+      },
+      {
+        "instante": "2026-11-30T21:26:39.739459",
+        "fase": "duplicata_e_dlq",
+        "postgres": {
+          "conexoes_cliente": 10,
+          "conexoes_ativas": 0,
+          "esperando_lock": 0,
+          "esperando_advisory_lock": 0,
+          "outbox_sem_publicacao": 0,
+          "publicados_sem_recibo": 0
+        },
+        "docker": [
+          {
+            "BlockIO": "0B / 0B",
+            "CPUPerc": "0.47%",
+            "MemPerc": "4.52%",
+            "MemUsage": "355.8MiB / 7.692GiB",
+            "Name": "projeto-final-api-1",
+            "NetIO": "1.33MB / 1.42MB",
+            "PIDs": "66"
+          },
+          {
+            "BlockIO": "24.6kB / 509MB",
+            "CPUPerc": "0.24%",
+            "MemPerc": "0.63%",
+            "MemUsage": "49.64MiB / 7.692GiB",
+            "Name": "projeto-final-postgres",
+            "NetIO": "68.5MB / 66.2MB",
+            "PIDs": "16"
+          },
+          {
+            "BlockIO": "0B / 180kB",
+            "CPUPerc": "0.84%",
+            "MemPerc": "1.72%",
+            "MemUsage": "135.5MiB / 7.692GiB",
+            "Name": "projeto-final-rabbitmq-1",
+            "NetIO": "506kB / 594kB",
+            "PIDs": "45"
+          }
+        ],
+        "fase_ao_final": "duplicata_e_dlq",
+        "duracao_coleta_s": 2.016
+      },
+      {
+        "instante": "2026-11-30T21:26:41.754497",
+        "fase": "duplicata_e_dlq",
+        "postgres": {
+          "conexoes_cliente": 10,
+          "conexoes_ativas": 0,
+          "esperando_lock": 0,
+          "esperando_advisory_lock": 0,
+          "outbox_sem_publicacao": 1,
+          "publicados_sem_recibo": 0
+        },
+        "docker": [
+          {
+            "BlockIO": "0B / 0B",
+            "CPUPerc": "0.40%",
+            "MemPerc": "4.53%",
+            "MemUsage": "357MiB / 7.692GiB",
+            "Name": "projeto-final-api-1",
+            "NetIO": "1.34MB / 1.43MB",
+            "PIDs": "66"
+          },
+          {
+            "BlockIO": "24.6kB / 509MB",
+            "CPUPerc": "8.71%",
+            "MemPerc": "0.64%",
+            "MemUsage": "50.21MiB / 7.692GiB",
+            "Name": "projeto-final-postgres",
+            "NetIO": "68.5MB / 66.2MB",
+            "PIDs": "16"
+          },
+          {
+            "BlockIO": "0B / 180kB",
+            "CPUPerc": "0.24%",
+            "MemPerc": "1.73%",
+            "MemUsage": "136.1MiB / 7.692GiB",
+            "Name": "projeto-final-rabbitmq-1",
+            "NetIO": "509kB / 602kB",
+            "PIDs": "45"
+          }
+        ],
+        "fase_ao_final": "duplicata_e_dlq",
+        "duracao_coleta_s": 2.016
+      },
+      {
+        "instante": "2026-11-30T21:26:43.779107",
+        "fase": "duplicata_e_dlq",
+        "postgres": {
+          "conexoes_cliente": 10,
+          "conexoes_ativas": 0,
+          "esperando_lock": 0,
+          "esperando_advisory_lock": 0,
+          "outbox_sem_publicacao": 0,
+          "publicados_sem_recibo": 0
+        },
+        "fase_ao_final": "duplicata_e_dlq",
+        "duracao_coleta_s": 0.265
+      }
+    ],
+    "coleta_encerrada": true,
+    "limite_amostras": 1000
+  },
+  "backlog_final": 0
+}

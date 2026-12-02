@@ -1,6 +1,6 @@
 # Nome do projeto Compose. Sem ele, o Docker usa o nome da pasta e dois projetos
 # com a mesma pasta acabariam dividindo o mesmo volume de dados.
-# TROQUE "projeto-final" pelo nome do projeto do grupo (minúsculo, com hífen).
+# Nome mantido para preservar os volumes existentes.
 name: projeto-final
 
 # Define os serviços que serão executados pelo Docker Compose.
@@ -22,7 +22,7 @@ services:
     # Publica a porta interna do banco no computador host.
     ports:
       # Usa 5437 no host para não conflitar com os bancos das Aulas 08 e 09 (5433 a 5436).
-      - "5437:5432"
+      - "127.0.0.1:5437:5432"
     # Guarda os dados fora do ciclo de vida do container.
     volumes:
       # Monta o volume nomeado no diretório padrão de dados do PostgreSQL.
@@ -30,15 +30,66 @@ services:
     # Verifica se o PostgreSQL está pronto para receber conexões.
     healthcheck:
       # Executa o comando oficial de verificação do PostgreSQL.
-      test: ["CMD-SHELL", "pg_isready -U projeto -d projeto"]
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U projeto -d projeto"]
       # Aguarda cinco segundos entre verificações.
       interval: 5s
       # Interrompe uma verificação que demorar mais que cinco segundos.
       timeout: 5s
-      # Tenta cinco vezes antes de marcar o serviço como unhealthy.
-      retries: 5
+      # Dá tempo para a primeira inicialização do banco e suas verificações.
+      start_period: 20s
+      retries: 12
+
+  # Broker real da carta secreta; a interface de gerenciamento vem na imagem.
+  rabbitmq:
+    image: rabbitmq:4.2-management
+    # Nome estável para que o nó reencontre seus dados após recriação do container.
+    hostname: rabbitmq
+    environment:
+      # Credenciais exclusivas para desenvolvimento local, não para produção.
+      RABBITMQ_DEFAULT_USER: cinema
+      RABBITMQ_DEFAULT_PASS: cinema-local
+    ports:
+      - "127.0.0.1:5672:5672"
+      - "127.0.0.1:15672:15672"
+    volumes:
+      - rabbitmq_data:/var/lib/rabbitmq
+    healthcheck:
+      test: ["CMD-SHELL", "rabbitmq-diagnostics -q check_running && rabbitmq-diagnostics -q check_port_listener 5672"]
+      interval: 10s
+      timeout: 10s
+      start_period: 30s
+      retries: 12
+
+  # API Spring Boot: o Compose constrói a imagem a partir do Dockerfile.
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    environment:
+      # Entre containers, usa o nome do serviço e a porta interna do PostgreSQL.
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/projeto
+      SPRING_DATASOURCE_USERNAME: projeto
+      SPRING_DATASOURCE_PASSWORD: projeto
+      # A API usa o DNS interno do Compose; no Maven local, usa localhost.
+      SPRING_RABBITMQ_HOST: rabbitmq
+      SPRING_RABBITMQ_PORT: "5672"
+      SPRING_RABBITMQ_USERNAME: cinema
+      SPRING_RABBITMQ_PASSWORD: cinema-local
+      # Ajustes do Outbox; podem ser sobrescritos no ambiente do host.
+      CINEMA_OUTBOX_LOTE: "${CINEMA_OUTBOX_LOTE:-100}"
+      CINEMA_OUTBOX_INTERVALO_MS: "${CINEMA_OUTBOX_INTERVALO_MS:-500}"
+    ports:
+      # API e Swagger disponíveis na máquina local.
+      - "127.0.0.1:8080:8080"
+    depends_on:
+      # Somente o banco é obrigatório. Uma falha no broker não impede a API de subir.
+      # Aguarda o banco aceitar conexões antes de iniciar a API/Flyway.
+      postgres:
+        condition: service_healthy
 
 # Declara os volumes nomeados usados pelos serviços.
 volumes:
   # Mantém os dados do PostgreSQL entre reinicializações.
   postgres_data:
+  # Persiste a topologia e as mensagens duráveis do RabbitMQ.
+  rabbitmq_data:

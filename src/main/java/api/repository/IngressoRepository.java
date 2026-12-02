@@ -1,12 +1,16 @@
 package api.repository;
 
-import api.model.*;
-import org.springframework.data.jpa.repository.JpaRepository;
+import api.model.Ingresso;
+import api.model.TipoIngresso;
+import java.util.Collection;
 import java.util.List;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 
-/** Componente do sistema de ingressos de cinema. */
-public interface IngressoRepository extends JpaRepository<Ingresso, Long> {
+public interface IngressoRepository extends JpaRepository<Ingresso, Long>, JpaSpecificationExecutor<Ingresso> {
     long countBySessaoId(Long sessaoId);
     long countBySessaoIdAndTipo(Long sessaoId, TipoIngresso tipo);
-    List<Ingresso> findByPedidoId(Long pedidoId);
+    boolean existsBySessaoId(Long sessaoId);
+    List<Ingresso> findByPedidoIdOrderByIdAsc(Long pedidoId);
+    List<Ingresso> findByPedidoIdInOrderByIdAsc(Collection<Long> pedidoIds);
 }
